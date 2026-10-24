@@ -1,0 +1,3 @@
+com\nibm\mothercare\controller\UserController.class
+com\nibm\mothercare\config\GlobalExceptionHandler.class
+com\nibm\mothercare\service\UserService.class
