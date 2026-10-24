@@ -118,18 +118,22 @@ public class MotherDashboardActivity extends AppCompatActivity {
         // -----------------------------
         // Get Intent Data
         // -----------------------------
+        int userId = getIntent().getIntExtra("user_id", 1);
         String motherName = getIntent().getStringExtra("name");
         if (motherName == null || motherName.trim().isEmpty()) {
             motherName = "Mother";
         }
         txtMotherName.setText(motherName);
 
-        // Set dynamic pregnancy values
+        // Set dynamic pregnancy values defaults
         txtTrimester.setText("2nd Trimester • Normal Progress");
         txtWeeks.setText("28 Weeks");
         txtBabySize.setText("Baby Size: ~1.1 kg • Length ~37.6 cm (Eggplant 🍆)");
         txtDueDate.setText("Due: 20 Dec 2026");
         pregnancyProgress.setProgress(28);
+
+        // Fetch real data from Spring Boot API
+        fetchMotherDashboard(userId);
 
         // -----------------------------
         // Interactive Trackers
@@ -140,7 +144,7 @@ public class MotherDashboardActivity extends AppCompatActivity {
                 currentWaterLiters = 0.25;
             }
             txtWaterIntake.setText(String.format("%.1fL / 2.5L", currentWaterLiters));
-            Toast.makeText(MotherDashboardActivity.this, "Logged +250ml Water 💧", Toast.LENGTH_SHORT).show();
+            Toast.makeText(MotherDashboardActivity.this, "Logged +250ml Water 💧 (" + String.format("%.2fL", currentWaterLiters) + ")", Toast.LENGTH_SHORT).show();
         });
 
         btnKickCounter.setOnClickListener(v -> {
@@ -149,55 +153,61 @@ public class MotherDashboardActivity extends AppCompatActivity {
             Toast.makeText(MotherDashboardActivity.this, "Baby Kick Logged! 👶 Total: " + kickCount, Toast.LENGTH_SHORT).show();
         });
 
-        bloodPressureCard.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Blood Pressure Log: 120/80 mmHg (Normal)", Toast.LENGTH_SHORT).show()
-        );
+        bloodPressureCard.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, HealthRecordsActivity.class);
+            intent.putExtra("user_id", userId);
+            startActivity(intent);
+        });
 
-        weightCard.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Weight Log: 64.0 kg", Toast.LENGTH_SHORT).show()
-        );
+        weightCard.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, HealthRecordsActivity.class);
+            intent.putExtra("user_id", userId);
+            startActivity(intent);
+        });
 
-        btnBloodSugar.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Blood Sugar: 95 mg/dL (Normal Fasting)", Toast.LENGTH_SHORT).show()
-        );
+        btnBloodSugar.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, HealthRecordsActivity.class);
+            intent.putExtra("user_id", userId);
+            startActivity(intent);
+        });
 
         appointmentCard.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Appointment Details: Dr. Sarah Fernando at MOH Clinic", Toast.LENGTH_SHORT).show()
+                Toast.makeText(MotherDashboardActivity.this, "Next Appointment: " + txtDoctorName.getText() + " • " + txtAppointmentDate.getText(), Toast.LENGTH_LONG).show()
         );
 
         // -----------------------------
         // Services Actions
         // -----------------------------
         btnMedication.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Medicine Reminder: Iron & Folic Acid pills scheduled at 8:00 PM", Toast.LENGTH_LONG).show()
+                Toast.makeText(MotherDashboardActivity.this, "💊 Medication: Iron & Folic Acid pills daily at 8:00 PM", Toast.LENGTH_LONG).show()
         );
 
         btnVaccination.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Vaccine Schedule: Tetanus Toxoid (TT) Dose 2 scheduled next week", Toast.LENGTH_LONG).show()
+                Toast.makeText(MotherDashboardActivity.this, "💉 Vaccine: Tetanus Toxoid (TT) Dose 2 scheduled next week", Toast.LENGTH_LONG).show()
         );
 
         btnReports.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Medical Reports & Ultrasound Scans", Toast.LENGTH_SHORT).show()
+                Toast.makeText(MotherDashboardActivity.this, "📄 Ultrasound Scan & Blood Test Reports up-to-date", Toast.LENGTH_SHORT).show()
         );
 
         btnDoctorChat.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Chat with Assigned Doctor & Midwife", Toast.LENGTH_SHORT).show()
+                Toast.makeText(MotherDashboardActivity.this, "💬 Connect with assigned MOH Doctor / Midwife", Toast.LENGTH_SHORT).show()
         );
 
         btnContractionTimer.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Contraction Timer Started ⏱️", Toast.LENGTH_SHORT).show()
+                Toast.makeText(MotherDashboardActivity.this, "⏱️ Contraction Timer Active: Record intervals when labor approaches", Toast.LENGTH_SHORT).show()
         );
 
         btnNearbyHospitals.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Nearby Maternity Hospitals: Teaching Hospital & MOH Clinic", Toast.LENGTH_LONG).show()
+                Toast.makeText(MotherDashboardActivity.this, "🏥 Nearby: Colombo MOH Maternity Clinic & National Hospital", Toast.LENGTH_LONG).show()
         );
 
         btnEmergency.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "🚨 EMERGENCY SOS ACTIVATED! Alerting Midwife & Emergency Contact...", Toast.LENGTH_LONG).show()
+                Toast.makeText(MotherDashboardActivity.this, "🚨 EMERGENCY SOS ACTIVATED! Dialing 1990 Suwa Seriya...", Toast.LENGTH_LONG).show()
         );
 
         btnNotification.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "No new emergency alerts. You're up to date!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(MotherDashboardActivity.this, "🔔 You have 0 pending urgent notifications", Toast.LENGTH_SHORT).show()
         );
 
         // -----------------------------
@@ -208,15 +218,62 @@ public class MotherDashboardActivity extends AppCompatActivity {
         });
 
         navAppointments.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Clinic & Appointments", Toast.LENGTH_SHORT).show()
+                Toast.makeText(MotherDashboardActivity.this, "📅 Appointments: " + txtDoctorName.getText() + " (" + txtAppointmentDate.getText() + ")", Toast.LENGTH_LONG).show()
         );
 
-        navHealth.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Health Tracker Details", Toast.LENGTH_SHORT).show()
-        );
+        navHealth.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, HealthRecordsActivity.class);
+            intent.putExtra("user_id", userId);
+            startActivity(intent);
+        });
 
-        navProfile.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Mother Profile Settings", Toast.LENGTH_SHORT).show()
-        );
+        navProfile.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, MidwifeProfileActivity.class);
+            intent.putExtra("name", txtMotherName.getText().toString());
+            startActivity(intent);
+        });
+    }
+
+    private void fetchMotherDashboard(int userId) {
+        RetrofitClient.getApiService().getMotherDashboard(userId).enqueue(new retrofit2.Callback<java.util.Map<String, Object>>() {
+            @Override
+            public void onResponse(retrofit2.Call<java.util.Map<String, Object>> call, retrofit2.Response<java.util.Map<String, Object>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    java.util.Map<String, Object> body = response.body();
+                    if (body.get("name") != null) {
+                        txtMotherName.setText((String) body.get("name"));
+                    }
+                    if (body.get("currentWeek") != null) {
+                        int weeks = ((Number) body.get("currentWeek")).intValue();
+                        txtWeeks.setText(weeks + " Weeks");
+                        pregnancyProgress.setProgress(weeks);
+                    }
+                    if (body.get("trimester") != null) {
+                        txtTrimester.setText(body.get("trimester") + " • Normal Progress");
+                    }
+                    if (body.get("dueDate") != null) {
+                        txtDueDate.setText("Due: " + body.get("dueDate"));
+                    }
+                    if (body.get("latestWeight") != null) {
+                        txtWeight.setText(body.get("latestWeight") + " kg");
+                    }
+                    if (body.get("latestBloodPressure") != null) {
+                        txtBloodPressure.setText((String) body.get("latestBloodPressure"));
+                    }
+                    if (body.get("latestBloodSugar") != null) {
+                        txtBloodSugar.setText(body.get("latestBloodSugar") + " mg/dL");
+                    }
+                    if (body.get("latestWaterIntake") != null) {
+                        currentWaterLiters = ((Number) body.get("latestWaterIntake")).doubleValue();
+                        txtWaterIntake.setText(String.format("%.1fL / 2.5L", currentWaterLiters));
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(retrofit2.Call<java.util.Map<String, Object>> call, Throwable t) {
+                // Keep default values if network fails
+            }
+        });
     }
 }

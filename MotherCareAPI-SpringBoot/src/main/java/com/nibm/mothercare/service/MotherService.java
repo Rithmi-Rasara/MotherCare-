@@ -270,4 +270,59 @@ public class MotherService {
     public List<Doctor> getAllDoctors() {
         return doctorRepository.findAll();
     }
+
+    // ===================== MOTHER DASHBOARD =====================
+
+    public Map<String, Object> getDashboard(int userId) {
+        Map<String, Object> data = new HashMap<>();
+        Optional<PregnantMother> motherOpt = motherRepository.findById(userId);
+        if (motherOpt.isEmpty()) {
+            motherOpt = motherRepository.findByUser_UserId(userId);
+        }
+        if (motherOpt.isEmpty()) {
+            data.put("success", false);
+            data.put("message", "Mother not found");
+            return data;
+        }
+        PregnantMother mother = motherOpt.get();
+        data.put("success", true);
+        data.put("motherId", mother.getMotherId());
+        data.put("name", mother.getUser() != null ? mother.getUser().getName() : "Mother");
+
+        Optional<Pregnancy> pregnancyOpt = pregnancyRepository.findFirstByMotherIdOrderByPregnancyIdDesc(mother.getMotherId());
+        if (pregnancyOpt.isPresent()) {
+            Pregnancy p = pregnancyOpt.get();
+            data.put("pregnancyId", p.getPregnancyId());
+            data.put("currentWeek", p.getCurrentWeek() != null ? p.getCurrentWeek() : 28);
+            data.put("dueDate", p.getDueDate() != null ? p.getDueDate().toString() : "2026-12-20");
+            data.put("status", p.getStatus() != null ? p.getStatus() : "Active");
+            int week = p.getCurrentWeek() != null ? p.getCurrentWeek() : 28;
+            String trimester = week <= 12 ? "1st Trimester" : (week <= 27 ? "2nd Trimester" : "3rd Trimester");
+            data.put("trimester", trimester);
+
+            List<HealthRecord> records = healthRecordRepository.findByPregnancyId(p.getPregnancyId());
+            if (!records.isEmpty()) {
+                HealthRecord latest = records.get(records.size() - 1);
+                data.put("latestWeight", latest.getWeight());
+                data.put("latestBloodPressure", latest.getBloodPressure());
+                data.put("latestBloodSugar", latest.getBloodSugar());
+                data.put("latestWaterIntake", latest.getWaterIntake());
+            }
+        } else {
+            data.put("currentWeek", 28);
+            data.put("trimester", "2nd Trimester");
+            data.put("dueDate", "2026-12-20");
+        }
+
+        List<Appointment> appts = appointmentRepository.findByMotherId(mother.getMotherId());
+        data.put("appointments", appts);
+
+        List<Reminder> reminders = reminderRepository.findByMotherIdOrderByReminderDateAscReminderTimeAsc(mother.getMotherId());
+        data.put("reminders", reminders);
+
+        List<Vaccination> vaccinations = vaccinationRepository.findByMotherIdOrderByVaccinationDateAsc(mother.getMotherId());
+        data.put("vaccinations", vaccinations);
+
+        return data;
+    }
 }

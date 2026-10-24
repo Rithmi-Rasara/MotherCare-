@@ -17,12 +17,49 @@ import java.util.Map;
 public class MotherProfileController {
 
     private final MotherService motherService;
+    private final com.nibm.mothercare.service.MotherRegistrationService motherRegistrationService;
 
-    public MotherProfileController(MotherService motherService) {
+    public MotherProfileController(
+            MotherService motherService,
+            com.nibm.mothercare.service.MotherRegistrationService motherRegistrationService) {
         this.motherService = motherService;
+        this.motherRegistrationService = motherRegistrationService;
     }
 
-    // ===================== PROFILE =====================
+    // ===================== REGISTRATION =====================
+
+    /** POST /api/mothers/register */
+    @PostMapping("/register")
+    public ResponseEntity<?> registerMother(@RequestBody Map<String, String> body) {
+        try {
+            PregnantMother mother = motherRegistrationService.registerMother(
+                    body.get("name"),
+                    body.get("email"),
+                    body.get("password"),
+                    body.get("phone"),
+                    body.get("address"),
+                    body.get("dateOfBirth"));
+            return ResponseEntity.ok(mother);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    // ===================== DASHBOARD =====================
+
+    /** GET /api/mothers/{id}/dashboard */
+    @GetMapping("/{id}/dashboard")
+    public ResponseEntity<Map<String, Object>> getDashboard(@PathVariable int id) {
+        return ResponseEntity.ok(motherService.getDashboard(id));
+    }
+
+    /** GET /api/mothers/dashboard?user_id={id} */
+    @GetMapping("/dashboard")
+    public ResponseEntity<Map<String, Object>> getDashboardByQuery(
+            @RequestParam(value = "user_id", required = false) Integer userId) {
+        int id = userId != null ? userId : 1;
+        return ResponseEntity.ok(motherService.getDashboard(id));
+    }
 
     /** GET /api/mothers/{id}/profile */
     @GetMapping("/{id}/profile")
@@ -121,13 +158,22 @@ public class MotherProfileController {
     @PostMapping("/{id}/appointments")
     public ResponseEntity<Appointment> bookAppointment(
             @PathVariable int id,
-            @RequestBody Map<String, Object> body) {
-        int doctorId = ((Number) body.get("doctorId")).intValue();
-        return ResponseEntity.ok(motherService.bookAppointment(
-                id, doctorId,
-                (String) body.get("appointmentDate"),
-                (String) body.get("appointmentTime"),
-                (String) body.get("reason")));
+            @RequestBody(required = false) Map<String, Object> body,
+            @RequestParam(value = "doctorId", required = false) Integer queryDoctorId,
+            @RequestParam(value = "appointmentDate", required = false) String queryAppointmentDate,
+            @RequestParam(value = "appointmentTime", required = false) String queryAppointmentTime,
+            @RequestParam(value = "reason", required = false) String queryReason) {
+        int doctorId = queryDoctorId != null ? queryDoctorId : 1;
+        String date = queryAppointmentDate;
+        String time = queryAppointmentTime;
+        String reason = queryReason;
+        if (body != null) {
+            if (body.get("doctorId") != null) doctorId = ((Number) body.get("doctorId")).intValue();
+            if (body.get("appointmentDate") != null) date = (String) body.get("appointmentDate");
+            if (body.get("appointmentTime") != null) time = (String) body.get("appointmentTime");
+            if (body.get("reason") != null) reason = (String) body.get("reason");
+        }
+        return ResponseEntity.ok(motherService.bookAppointment(id, doctorId, date, time, reason));
     }
 
     /** DELETE /api/mothers/{id}/appointments/{apptId} - cancel appointment */

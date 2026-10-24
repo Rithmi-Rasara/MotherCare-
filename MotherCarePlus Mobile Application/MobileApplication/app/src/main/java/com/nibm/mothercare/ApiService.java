@@ -47,4 +47,16 @@ public interface ApiService {
     Call<List<Map<String, Object>>> getAssignedPatients(
             @Query("user_id") int userId
     );
+
+    @GET("api/mothers/{id}/dashboard")
+    Call<Map<String, Object>> getMotherDashboard(@Path("id") int motherId);
+
+    @POST("api/mothers/{id}/appointments")
+    Call<ResponseBody> bookAppointment(
+            @Path("id") int motherId,
+            @Query("doctorId") int doctorId,
+            @Query("appointmentDate") String appointmentDate,
+            @Query("appointmentTime") String appointmentTime,
+            @Query("reason") String reason
+    );
 }

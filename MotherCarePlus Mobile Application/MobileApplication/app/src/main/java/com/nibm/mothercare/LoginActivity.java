@@ -40,11 +40,10 @@ public class LoginActivity extends AppCompatActivity {
 
         btnLogin.setOnClickListener(v -> loginUser());
 
-        txtSignUp.setOnClickListener(v -> Toast.makeText(
-                LoginActivity.this,
-                "Mother registration is done by Midwife/MOH",
-                Toast.LENGTH_LONG
-        ).show());
+        txtSignUp.setOnClickListener(v -> {
+            Intent intent = new Intent(LoginActivity.this, MotherRegistrationActivity.class);
+            startActivity(intent);
+        });
 
         txtForgotPassword.setOnClickListener(v -> Toast.makeText(
                 LoginActivity.this,
