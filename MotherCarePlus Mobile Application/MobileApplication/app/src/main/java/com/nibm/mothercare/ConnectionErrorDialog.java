@@ -49,13 +49,14 @@ public class ConnectionErrorDialog {
         Button   btnRetry       = dialog.findViewById(R.id.btnRetry);
         Button   btnCancel      = dialog.findViewById(R.id.btnCancelDialog);
 
-        // Show technical message only if available
+        // Show technical message and target URL
+        StringBuilder detail = new StringBuilder();
+        detail.append("Target: ").append(RetrofitClient.getBaseUrl());
         if (message != null && !message.isEmpty()) {
-            txtErrorDetail.setText(message);
-            txtErrorDetail.setVisibility(View.VISIBLE);
-        } else {
-            txtErrorDetail.setVisibility(View.GONE);
+            detail.append("\n").append(message);
         }
+        txtErrorDetail.setText(detail.toString());
+        txtErrorDetail.setVisibility(View.VISIBLE);
 
         btnRetry.setOnClickListener(v -> {
             dialog.dismiss();

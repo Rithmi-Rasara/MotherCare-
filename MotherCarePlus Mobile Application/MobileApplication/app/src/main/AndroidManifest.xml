@@ -15,6 +15,24 @@
         android:theme="@style/Theme.MotherCare"
         android:usesCleartextTraffic="true">
         <activity
+            android:name=".AppointmentsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".VaccinationsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MedicationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MedicalReportsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".BabyGrowthActivity"
+            android:exported="false" />
+        <activity
+            android:name=".NotificationsActivity"
+            android:exported="false" />
+        <activity
             android:name=".PatientsListActivity"
             android:exported="false" />
         <activity
@@ -40,7 +58,9 @@
             android:exported="false" />
         <activity
             android:name=".LoginActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.MotherCare.Login"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".GetStartedActivity"
             android:exported="true">

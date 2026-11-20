@@ -176,7 +176,27 @@ public class MotherProfileController {
         return ResponseEntity.ok(motherService.bookAppointment(id, doctorId, date, time, reason));
     }
 
-    /** DELETE /api/mothers/{id}/appointments/{apptId} - cancel appointment */
+    /** PUT /api/mothers/{id}/appointments/{apptId} - update appointment */
+    @PutMapping("/{id}/appointments/{apptId}")
+    public ResponseEntity<Appointment> updateAppointment(
+            @PathVariable int id,
+            @PathVariable int apptId,
+            @RequestBody(required = false) Map<String, String> body,
+            @RequestParam(value = "appointmentDate", required = false) String queryDate,
+            @RequestParam(value = "appointmentTime", required = false) String queryTime,
+            @RequestParam(value = "reason", required = false) String queryReason) {
+        String date = queryDate;
+        String time = queryTime;
+        String reason = queryReason;
+        if (body != null) {
+            if (body.get("appointmentDate") != null) date = body.get("appointmentDate");
+            if (body.get("appointmentTime") != null) time = body.get("appointmentTime");
+            if (body.get("reason") != null) reason = body.get("reason");
+        }
+        return ResponseEntity.ok(motherService.updateAppointment(id, apptId, date, time, reason));
+    }
+
+    /** DELETE /api/mothers/{id}/appointments/{apptId} - cancel/delete appointment */
     @DeleteMapping("/{id}/appointments/{apptId}")
     public ResponseEntity<Void> cancelAppointment(
             @PathVariable int id,

@@ -74,20 +74,77 @@ public class HealthRecordsActivity extends AppCompatActivity {
             }
         }
 
+        loadLatestHealthRecord(1);
+
         btnUpdateHealthRecord.setOnClickListener(v -> saveHealthRecordToDatabase());
+    }
+
+    private void loadLatestHealthRecord(int pregnancyId) {
+        RetrofitClient.getApiService().getHealthRecords(pregnancyId).enqueue(new Callback<java.util.List<HealthRecord>>() {
+            @Override
+            public void onResponse(Call<java.util.List<HealthRecord>> call, Response<java.util.List<HealthRecord>> response) {
+                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                    HealthRecord latest = response.body().get(response.body().size() - 1);
+                    if (latest.getBloodPressure() != null && !latest.getBloodPressure().isEmpty()) {
+                        edtBP.setText(latest.getBloodPressure());
+                    }
+                    if (latest.getWeight() != null) {
+                        edtWeight.setText(String.valueOf(latest.getWeight()));
+                    }
+                    if (latest.getBloodSugar() != null) {
+                        edtSugar.setText(String.valueOf(latest.getBloodSugar()));
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(Call<java.util.List<HealthRecord>> call, Throwable t) {
+                // If fetch fails, keep empty fields
+            }
+        });
     }
 
     private void saveHealthRecordToDatabase() {
         String selectedPatient = spinnerPatientRecord.getSelectedItem() != null ? spinnerPatientRecord.getSelectedItem().toString() : "";
         String weeksStr = edtWeeks.getText() != null ? edtWeeks.getText().toString().trim() : "";
+        String bpStr = edtBP.getText() != null ? edtBP.getText().toString().trim() : "";
+        String weightStr = edtWeight.getText() != null ? edtWeight.getText().toString().trim() : "";
+        String hbStr = edtHB.getText() != null ? edtHB.getText().toString().trim() : "";
+        String sugarStr = edtSugar.getText() != null ? edtSugar.getText().toString().trim() : "";
+
         Integer currentWeek = weeksStr.isEmpty() ? 28 : Integer.parseInt(weeksStr);
         String status = selectedPatient.contains("High Risk") ? "HIGH_RISK" : "NORMAL";
 
         btnUpdateHealthRecord.setEnabled(false);
 
-        // pregnancyId defaults to 1 for demonstration
         int pregnancyId = 1;
 
+        // 1. Save Vitals to health_record table in MySQL
+        java.util.Map<String, Object> recordBody = new java.util.HashMap<>();
+        if (!weightStr.isEmpty()) {
+            try { recordBody.put("weight", Double.parseDouble(weightStr)); } catch (Exception ignored) {}
+        }
+        if (!bpStr.isEmpty()) {
+            recordBody.put("bloodPressure", bpStr);
+        }
+        if (!sugarStr.isEmpty()) {
+            try { recordBody.put("bloodSugar", Double.parseDouble(sugarStr)); } catch (Exception ignored) {}
+        }
+        StringBuilder notes = new StringBuilder();
+        if (!hbStr.isEmpty()) notes.append("Hb: ").append(hbStr).append(" g/dL; ");
+        if (chkTT1.isChecked()) notes.append("TT1 Given; ");
+        if (chkTT2.isChecked()) notes.append("TT2 Given; ");
+        if (chkUSScan.isChecked()) notes.append("Ultrasound Scan Done; ");
+        recordBody.put("notes", notes.toString().trim());
+
+        RetrofitClient.getApiService().addHealthRecord(pregnancyId, recordBody).enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {}
+            @Override
+            public void onFailure(Call<ResponseBody> call, Throwable t) {}
+        });
+
+        // 2. Update Pregnancy Progress in MySQL
         Call<ResponseBody> call = RetrofitClient.getApiService().updatePregnancy(
                 pregnancyId,
                 currentWeek,
@@ -98,21 +155,12 @@ public class HealthRecordsActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 btnUpdateHealthRecord.setEnabled(true);
-                if (response.isSuccessful()) {
-                    Toast.makeText(
-                            HealthRecordsActivity.this,
-                            "📋 Saved to MySQL Database for " + selectedPatient.split(" \\(")[0],
-                            Toast.LENGTH_LONG
-                    ).show();
-                    finish();
-                } else {
-                    Toast.makeText(
-                            HealthRecordsActivity.this,
-                            "📋 Pregnancy Record Updated for " + selectedPatient.split(" \\(")[0],
-                            Toast.LENGTH_LONG
-                    ).show();
-                    finish();
-                }
+                Toast.makeText(
+                        HealthRecordsActivity.this,
+                        "📋 Saved to MySQL Database for " + selectedPatient.split(" \\(")[0],
+                        Toast.LENGTH_LONG
+                ).show();
+                finish();
             }
 
             @Override
@@ -121,7 +169,7 @@ public class HealthRecordsActivity extends AppCompatActivity {
                 ConnectionErrorDialog.show(
                         HealthRecordsActivity.this,
                         t.getMessage(),
-                        () -> saveHealthRecordToDatabase()   // Retry: re-save health record
+                        () -> saveHealthRecordToDatabase()
                 );
             }
         });

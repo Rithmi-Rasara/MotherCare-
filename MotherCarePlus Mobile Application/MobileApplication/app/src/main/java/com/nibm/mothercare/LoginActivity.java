@@ -3,6 +3,10 @@ package com.nibm.mothercare;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,21 +32,60 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
+        // Light mode: theme handles the status bar colour (#F3E8FF lavender)
+
         if (getSupportActionBar() != null) {
             getSupportActionBar().hide();
         }
 
-        edtEmail = findViewById(R.id.edtEmail);
-        edtPassword = findViewById(R.id.edtPassword);
-        btnLogin = findViewById(R.id.btnLogin);
-        txtSignUp = findViewById(R.id.txtSignUp);
+        // ── View bindings ──────────────────────────────────────────────
+        edtEmail          = findViewById(R.id.edtEmail);
+        edtPassword       = findViewById(R.id.edtPassword);
+        btnLogin          = findViewById(R.id.btnLogin);
+        txtSignUp         = findViewById(R.id.txtSignUp);
         txtForgotPassword = findViewById(R.id.txtForgotPassword);
 
-        btnLogin.setOnClickListener(v -> loginUser());
+        View         logoBadge    = findViewById(R.id.logoBadge);
+        TextView     txtWelcome   = findViewById(R.id.txtWelcome);
+        TextView     txtSubtitle  = findViewById(R.id.txtSubtitleNew);
+        LinearLayout loginCard    = findViewById(R.id.loginCard);
+        View         orbTopRight  = findViewById(R.id.orbTopRight);
+        View         orbBottomLeft= findViewById(R.id.orbBottomLeft);
+        View         orbMidRight  = findViewById(R.id.orbMidRight);
+
+        // ── Entrance animations ────────────────────────────────────────
+        Animation logoPop    = AnimationUtils.loadAnimation(this, R.anim.login_logo_pop);
+        Animation textEnter  = AnimationUtils.loadAnimation(this, R.anim.login_text_enter);
+        Animation cardEnter  = AnimationUtils.loadAnimation(this, R.anim.login_card_enter);
+        Animation orbPulse   = AnimationUtils.loadAnimation(this, R.anim.login_orb_pulse);
+        Animation orbPulse2  = AnimationUtils.loadAnimation(this, R.anim.login_orb_pulse);
+        Animation orbPulse3  = AnimationUtils.loadAnimation(this, R.anim.login_orb_pulse);
+
+        // Offset orb animations so they don't sync exactly
+        orbPulse2.setStartOffset(600);
+        orbPulse3.setStartOffset(1200);
+
+        logoBadge.startAnimation(logoPop);
+        txtWelcome.startAnimation(textEnter);
+        txtSubtitle.startAnimation(textEnter);
+        loginCard.startAnimation(cardEnter);
+        orbTopRight.startAnimation(orbPulse);
+        orbBottomLeft.startAnimation(orbPulse2);
+        orbMidRight.startAnimation(orbPulse3);
+
+        // ── Button / link listeners ────────────────────────────────────
+        btnLogin.setOnClickListener(v -> {
+            // Small press animation
+            v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(80)
+                    .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(80).start())
+                    .start();
+            loginUser();
+        });
 
         txtSignUp.setOnClickListener(v -> {
             Intent intent = new Intent(LoginActivity.this, MotherRegistrationActivity.class);
             startActivity(intent);
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         });
 
         txtForgotPassword.setOnClickListener(v -> Toast.makeText(
@@ -51,6 +94,8 @@ public class LoginActivity extends AppCompatActivity {
                 Toast.LENGTH_SHORT
         ).show());
     }
+
+    // ── Login logic ────────────────────────────────────────────────────
 
     private void loginUser() {
         String email = edtEmail.getText() == null
@@ -73,6 +118,7 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         btnLogin.setEnabled(false);
+        btnLogin.setText("Signing in…");
 
         LoginRequest request = new LoginRequest(email, password);
         Call<LoginResponse> call = RetrofitClient.getApiService().login(request);
@@ -82,6 +128,7 @@ public class LoginActivity extends AppCompatActivity {
             public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
 
                 btnLogin.setEnabled(true);
+                btnLogin.setText("Sign In");
 
                 if (response.isSuccessful() && response.body() != null) {
 
@@ -151,6 +198,7 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onFailure(Call<LoginResponse> call, Throwable t) {
                 btnLogin.setEnabled(true);
+                btnLogin.setText("Sign In");
                 ConnectionErrorDialog.show(
                         LoginActivity.this,
                         t.getMessage(),
@@ -159,6 +207,8 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
     }
+
+    // ── Navigation ─────────────────────────────────────────────────────
 
     private void openDashboard(User user) {
 
@@ -206,11 +256,12 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         intent.putExtra("user_id", user.getUserId());
-        intent.putExtra("name", user.getName());
-        intent.putExtra("email", user.getEmail());
-        intent.putExtra("role", user.getRole());
+        intent.putExtra("name",    user.getName());
+        intent.putExtra("email",   user.getEmail());
+        intent.putExtra("role",    user.getRole());
 
         startActivity(intent);
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         finish();
     }
 }

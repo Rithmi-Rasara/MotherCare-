@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <EditText
+        android:id="@+id/etVaccineName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Vaccine Name"
+        android:inputType="textPersonName" />
+
+    <EditText
+        android:id="@+id/etVaccinationDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Vaccination Date (YYYY-MM-DD)"
+        android:inputType="date" />
+
+    <EditText
+        android:id="@+id/etNextDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Next Dose Date (optional)"
+        android:inputType="date" />
+
+    <EditText
+        android:id="@+id/etStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Status (e.g., SCHEDULED, COMPLETED)"
+        android:inputType="text" />
+
+</LinearLayout>

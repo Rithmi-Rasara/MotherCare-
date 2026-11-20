@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3308
--- Generation Time: Oct 03, 2026 at 02:07 PM
+-- Generation Time: Nov 20, 2026 at 06:48 PM
 -- Server version: 9.1.0
 -- PHP Version: 8.3.14
 
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `admin` (
 --
 
 INSERT INTO `admin` (`admin_id`, `user_id`) VALUES
-(1, 6);
+(1, NULL);
 
 -- --------------------------------------------------------
 
@@ -60,14 +60,16 @@ CREATE TABLE IF NOT EXISTS `appointment` (
   PRIMARY KEY (`appointment_id`),
   KEY `fk_appointment_mother` (`mother_id`),
   KEY `fk_appointment_doctor` (`doctor_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `appointment`
 --
 
 INSERT INTO `appointment` (`appointment_id`, `appointment_date`, `appointment_time`, `doctor_id`, `mother_id`, `reason`, `status`) VALUES
-(1, '2026-10-10', '10:00 AM', 1, 1, 'Routine pregnancy checkup', 'SCHEDULED');
+(1, '2026-10-10', '10:00 AM', 1, 1, 'Routine pregnancy checkup', 'SCHEDULED'),
+(6, '2026-10-25', '09:00 AM', 1, 2, 'Blood Pressure and Weight Monitoring', 'Pending'),
+(7, '2026-10-25', '09:00 AM', 1, 2, 'Routine Antenatal Check-up', 'Pending');
 
 -- --------------------------------------------------------
 
@@ -210,14 +212,17 @@ CREATE TABLE IF NOT EXISTS `feedback` (
   `rating` int DEFAULT NULL,
   PRIMARY KEY (`feedback_id`),
   KEY `fk_feedback_mother` (`mother_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `feedback`
 --
 
 INSERT INTO `feedback` (`feedback_id`, `created_at`, `message`, `mother_id`, `rating`) VALUES
-(1, '2026-10-01', 'The MotherCare service is very helpful.', 1, 5);
+(1, '2026-10-01', 'The MotherCare service is very helpful.', 1, 5),
+(2, '2026-10-06', 'Great test feedback from Python', 1, 5),
+(4, '2026-10-06', '[General Feedback] vhyih gfdtvuh ctgyuhgy yfyvdyhibvvxxdx', 2, 4),
+(5, '2026-10-21', 'Test', 2, 5);
 
 -- --------------------------------------------------------
 
@@ -237,14 +242,19 @@ CREATE TABLE IF NOT EXISTS `health_record` (
   `weight` double DEFAULT NULL,
   PRIMARY KEY (`health_id`),
   KEY `fk_health_record_pregnancy` (`pregnancy_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `health_record`
 --
 
 INSERT INTO `health_record` (`health_id`, `blood_pressure`, `blood_sugar`, `notes`, `pregnancy_id`, `record_date`, `water_intake`, `weight`) VALUES
-(1, '120/80', 95, 'Mother is in good condition.', 1, '2026-10-01', 2.5, 62.5);
+(1, '120/80', 95, 'Mother is in good condition.', 1, '2026-10-01', 2.5, 62.5),
+(2, '120/80 mmHg', NULL, 'Logged water intake +250ml', 1, '2026-10-05', 2.05, NULL),
+(3, '120/80 mmHg', NULL, 'Logged water intake +250ml', 1, '2026-10-05', 2.3, NULL),
+(4, '120/80 mmHg', NULL, 'Logged water intake +250ml', 1, '2026-10-05', 2.55, NULL),
+(5, '120/80 mmHg', NULL, 'Logged water intake +250ml', 1, '2026-10-05', 2.8, NULL),
+(6, '120/82', 82, 'bauiana  auoajagaiaj', 2, '2026-10-06', 1.8, 68);
 
 -- --------------------------------------------------------
 
@@ -262,14 +272,17 @@ CREATE TABLE IF NOT EXISTS `home_visit` (
   `visit_date` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`visit_id`),
   KEY `fk_home_visit_assignment` (`assignment_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `home_visit`
 --
 
 INSERT INTO `home_visit` (`visit_id`, `advice`, `assignment_id`, `observations`, `pregnancy_progress`, `visit_date`) VALUES
-(1, 'Take sufficient rest and drink enough water.', 1, 'Mother is feeling well.', 'Normal pregnancy progress', '2026-10-02');
+(1, 'Take sufficient rest and drink enough water.', 1, 'Mother is feeling well.', 'Normal pregnancy progress', '2026-10-02'),
+(2, 'gausbisbb', 1, 'hajbsubz', '🚨 Completed - High Risk Follow-up Required', '2026-10-05'),
+(3, 'bsibsu', 1, 'bsugsuj', 'Scheduled Home Visit', '2026-10-05'),
+(4, 'bsisns', 1, 'bsjnsbs', 'Scheduled Home Visit', '2026-11-20');
 
 -- --------------------------------------------------------
 
@@ -333,14 +346,16 @@ CREATE TABLE IF NOT EXISTS `midwife_profile` (
   `user_id` int NOT NULL,
   PRIMARY KEY (`midwife_id`),
   KEY `fk_midwife_profile_user` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `midwife_profile`
 --
 
 INSERT INTO `midwife_profile` (`midwife_id`, `user_id`) VALUES
-(1, 2);
+(1, 2),
+(2, 4),
+(3, 10);
 
 -- --------------------------------------------------------
 
@@ -358,14 +373,25 @@ CREATE TABLE IF NOT EXISTS `mother_assignment` (
   PRIMARY KEY (`assignment_id`),
   KEY `fk_assignment_midwife` (`midwife_id`),
   KEY `fk_assignment_mother` (`mother_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `mother_assignment`
 --
 
 INSERT INTO `mother_assignment` (`assignment_id`, `assigned_date`, `midwife_id`, `mother_id`, `status`) VALUES
-(1, '2026-10-01', 1, 1, 'ACTIVE');
+(1, '2026-10-01', 1, 1, 'ACTIVE'),
+(2, '2026-10-01', 1, 4, 'ACTIVE'),
+(3, '2026-10-01', 2, 4, 'ACTIVE'),
+(4, '2026-10-01', 1, 5, 'ACTIVE'),
+(5, '2026-10-01', 2, 5, 'ACTIVE'),
+(6, '2026-10-01', 2, 1, 'ACTIVE'),
+(7, '2026-10-01', 1, 2, 'ACTIVE'),
+(8, '2026-10-01', 2, 2, 'ACTIVE'),
+(9, '2026-10-01', 1, 3, 'ACTIVE'),
+(10, '2026-10-01', 2, 3, 'ACTIVE'),
+(11, '2026-10-01', 1, 6, 'ACTIVE'),
+(12, '2026-10-01', 2, 6, 'ACTIVE');
 
 -- --------------------------------------------------------
 
@@ -434,14 +460,19 @@ CREATE TABLE IF NOT EXISTS `pregnancy` (
   `status` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`pregnancy_id`),
   KEY `fk_pregnancy_mother` (`mother_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `pregnancy`
 --
 
 INSERT INTO `pregnancy` (`pregnancy_id`, `current_week`, `due_date`, `mother_id`, `start_date`, `status`) VALUES
-(1, 18, '2027-03-08', 1, '2026-06-01', 'ACTIVE');
+(1, 28, '2027-03-08', 1, '2026-06-01', 'NORMAL'),
+(2, 28, '2026-12-29', 2, '2026-03-24', 'NORMAL'),
+(3, 28, '2027-01-06', 4, '2026-04-01', 'NORMAL'),
+(4, 28, '2027-01-06', 5, '2026-04-01', 'NORMAL'),
+(5, 28, '2027-01-06', 3, '2026-04-01', 'NORMAL'),
+(6, 28, '2027-01-06', 6, '2026-04-01', 'NORMAL');
 
 -- --------------------------------------------------------
 
@@ -455,7 +486,7 @@ CREATE TABLE IF NOT EXISTS `pregnant_mother` (
   `user_id` int DEFAULT NULL,
   PRIMARY KEY (`mother_id`),
   UNIQUE KEY `UK_geffmglpapp5xch6dplsdxybv` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `pregnant_mother`
@@ -466,7 +497,9 @@ INSERT INTO `pregnant_mother` (`mother_id`, `user_id`) VALUES
 (5, 5),
 (1, 8),
 (2, 11),
-(3, 12);
+(3, 12),
+(6, 13),
+(7, 14);
 
 -- --------------------------------------------------------
 
@@ -539,7 +572,7 @@ CREATE TABLE IF NOT EXISTS `user` (
   `role` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`user_id`),
   UNIQUE KEY `UK_ob8kqyqqgmefl0aco34akdtpe` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `user`
@@ -551,13 +584,14 @@ INSERT INTO `user` (`user_id`, `address`, `created_at`, `date_of_birth`, `email`
 (3, '42/B,Maduwa,Balapitiya', '2026-10-01', '2004.06.06', 'rithmirasara30@gmail.com', 'Rithmi Rasara', '123456', '060337685', 'MOTHER'),
 (4, 'Negombo, Sri Lanka', '2026-09-30', NULL, 'midwife@gmail.com', 'Nadeesha Fernando', '123456', '0773333333', 'MIDWIFE'),
 (5, 'Wawulugala,Galle', '2026-10-01', '2002.0312', 'rithmirasara3@gmail.com', 'Ravishani Dilhara', '123456', '0753365894', 'MOTHER'),
-(6, NULL, '2026-10-01', NULL, 'admin@gmail.com', 'Admin User', '123456', '0771111111', 'ADMIN'),
 (7, NULL, '2026-10-01', NULL, 'doctor@gmail.com', 'Dr. Kasun Perera', '123456', '0772222222', 'DOCTOR'),
 (8, 'Negombo, Sri Lanka', '2026-10-01', '1998-08-20', 'mother@mothercare.com', 'Sanduni Perera', 'mother123', '0774444444', 'MOTHER'),
 (9, '', '2026-10-01', NULL, 'doctor2@gmail.com', 'Dr. Kasun Perera', '123456', '0772222222', 'DOCTOR'),
 (10, '', '2026-10-01', NULL, 'midwife2@gmail.com', 'Nadeesha Fernando', '123456', '0773333333', 'MIDWIFE'),
 (11, 'Negombo, Sri Lanka', '2026-10-01', '1998-08-20', 'mother@gmail.com', 'Sanduni Perera', '123456', '0774444444', 'MOTHER'),
-(12, 'Negombo, Sri Lanka', '2026-10-01', '1998-08-20', 'mother2@gmail.com.com', 'Sanduni Perera', '123456', '0774444444', 'MOTHER');
+(12, 'Negombo, Sri Lanka', '2026-10-01', '1998-08-20', 'mother2@gmail.com.com', 'Sanduni Perera', '123456', '0774444444', 'MOTHER'),
+(13, 'Test City', '2026-10-21', '1995-05-15', 'testreg@mothercare.com', 'Test Reg Mother', 'password123', '0771234567', 'MOTHER'),
+(14, 'Maduwa,Balapitiya', '2026-11-20', '2011-11-01', 'rithmirasara69@gmail.com', 'Rithmi Rasara', '$2a$10$lplAi34mOZJiu16X/t9KWORCbi6jIpE1eGzCbfDlJuEtCN2Cg4mh2', '0765532465', 'MOTHER');
 
 -- --------------------------------------------------------
 

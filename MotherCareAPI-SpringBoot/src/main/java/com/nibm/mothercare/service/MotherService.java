@@ -147,14 +147,20 @@ public class MotherService {
         return appointmentRepository.save(a);
     }
 
+    public Appointment updateAppointment(int motherId, int appointmentId, String appointmentDate,
+                                          String appointmentTime, String reason) {
+        Appointment a = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new RuntimeException("Appointment not found: " + appointmentId));
+        if (appointmentDate != null && !appointmentDate.isEmpty()) a.setAppointmentDate(appointmentDate);
+        if (appointmentTime != null && !appointmentTime.isEmpty()) a.setAppointmentTime(appointmentTime);
+        if (reason != null && !reason.isEmpty()) a.setReason(reason);
+        return appointmentRepository.save(a);
+    }
+
     public void cancelAppointment(int motherId, int appointmentId) {
         Appointment a = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new RuntimeException("Appointment not found: " + appointmentId));
-        if (a.getMotherId() != motherId) {
-            throw new RuntimeException("Appointment does not belong to this mother");
-        }
-        a.setStatus("CANCELLED");
-        appointmentRepository.save(a);
+        appointmentRepository.delete(a);
     }
 
     // ===================== MEDICAL REPORTS =====================

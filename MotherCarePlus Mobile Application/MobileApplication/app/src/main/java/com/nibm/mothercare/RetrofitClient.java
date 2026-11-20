@@ -6,10 +6,13 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
 
-    // For Android Studio Emulator (AVD): "http://10.0.2.2:8080/"
-    // For Physical Phone over USB (with "adb reverse tcp:8080 tcp:8080"): "http://127.0.0.1:8080/"
-    private static final String EMULATOR_URL = "http://10.0.2.2:8080/";
-    private static final String DEVICE_URL = "http://127.0.0.1:8080/";
+    private static final String EMULATOR_URL =
+            "http://10.0.2.2:8080/";
+
+    // When connected via USB with "adb reverse tcp:8080 tcp:8080", use 127.0.0.1:8080
+    // If testing over shared Wi-Fi router, replace with your PC Wi-Fi IP (e.g. http://10.47.127.186:8080/)
+    private static String DEVICE_URL =
+            "http://127.0.0.1:8080/";
 
     private static Retrofit retrofit;
 
@@ -24,11 +27,27 @@ public class RetrofitClient {
                 || Build.MODEL.contains("Android SDK built for x86")
                 || Build.MANUFACTURER.contains("Genymotion")
                 || (Build.BRAND.startsWith("generic") && Build.DEVICE.startsWith("generic"))
-                || "google_sdk".equals(Build.PRODUCT);
+                || "google_sdk".equals(Build.PRODUCT)
+                || Build.PRODUCT.contains("sdk_google")
+                || Build.PRODUCT.contains("sdk")
+                || Build.PRODUCT.contains("sdk_x86")
+                || Build.PRODUCT.contains("vbox86p")
+                || Build.PRODUCT.contains("emulator")
+                || Build.PRODUCT.contains("simulator")
+                || Build.HARDWARE.contains("goldfish")
+                || Build.HARDWARE.contains("ranchu");
     }
 
     public static String getBaseUrl() {
         return isEmulator() ? EMULATOR_URL : DEVICE_URL;
+    }
+
+    public static void setCustomBaseUrl(String url) {
+        if (!url.endsWith("/")) {
+            url += "/";
+        }
+        DEVICE_URL = url;
+        retrofit = null;
     }
 
     public static Retrofit getRetrofitInstance() {
@@ -45,6 +64,7 @@ public class RetrofitClient {
     }
 
     public static ApiService getApiService() {
-        return getRetrofitInstance().create(ApiService.class);
+        return getRetrofitInstance()
+                .create(ApiService.class);
     }
 }

@@ -171,44 +171,73 @@ public class MotherDashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        appointmentCard.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "Next Appointment: " + txtDoctorName.getText() + " • " + txtAppointmentDate.getText(), Toast.LENGTH_LONG).show()
-        );
+        // ER Diagram: APPOINTMENTS
+        appointmentCard.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, AppointmentsActivity.class);
+            intent.putExtra("user_id", userId);
+            startActivity(intent);
+        });
 
         // -----------------------------
-        // Services Actions
+        // Services Actions (ER Diagram Connected)
         // -----------------------------
-        btnMedication.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "💊 Medication: Iron & Folic Acid pills daily at 8:00 PM", Toast.LENGTH_LONG).show()
-        );
+        btnMedication.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, MedicationActivity.class);
+            intent.putExtra("user_id", userId);
+            startActivity(intent);
+        });
 
-        btnVaccination.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "💉 Vaccine: Tetanus Toxoid (TT) Dose 2 scheduled next week", Toast.LENGTH_LONG).show()
-        );
+        btnVaccination.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, VaccinationsActivity.class);
+            intent.putExtra("user_id", userId);
+            startActivity(intent);
+        });
 
-        btnReports.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "📄 Ultrasound Scan & Blood Test Reports up-to-date", Toast.LENGTH_SHORT).show()
-        );
+        btnReports.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, MedicalReportsActivity.class);
+            intent.putExtra("user_id", userId);
+            startActivity(intent);
+        });
+
+        // Baby Growth on Pregnancy Card
+        txtWeeks.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, BabyGrowthActivity.class);
+            intent.putExtra("pregnancy_id", 1);
+            startActivity(intent);
+        });
+        txtBabySize.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, BabyGrowthActivity.class);
+            intent.putExtra("pregnancy_id", 1);
+            startActivity(intent);
+        });
 
         btnDoctorChat.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "💬 Connect with assigned MOH Doctor / Midwife", Toast.LENGTH_SHORT).show()
+                Toast.makeText(MotherDashboardActivity.this, "💬 Connect with assigned MOH Doctor / Midwife (011-2696969)", Toast.LENGTH_SHORT).show()
         );
 
         btnContractionTimer.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "⏱️ Contraction Timer Active: Record intervals when labor approaches", Toast.LENGTH_SHORT).show()
+                Toast.makeText(MotherDashboardActivity.this, "⏱️ Contraction Timer: Interval counter active for labor monitoring", Toast.LENGTH_SHORT).show()
         );
 
         btnNearbyHospitals.setOnClickListener(v ->
                 Toast.makeText(MotherDashboardActivity.this, "🏥 Nearby: Colombo MOH Maternity Clinic & National Hospital", Toast.LENGTH_LONG).show()
         );
 
-        btnEmergency.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "🚨 EMERGENCY SOS ACTIVATED! Dialing 1990 Suwa Seriya...", Toast.LENGTH_LONG).show()
-        );
+        btnEmergency.setOnClickListener(v -> {
+            try {
+                android.content.Intent dialIntent = new android.content.Intent(android.content.Intent.ACTION_DIAL);
+                dialIntent.setData(android.net.Uri.parse("tel:1990"));
+                startActivity(dialIntent);
+            } catch (Exception e) {
+                Toast.makeText(MotherDashboardActivity.this, "🚨 EMERGENCY SOS: Dial 1990 Suwa Seriya", Toast.LENGTH_LONG).show();
+            }
+        });
 
-        btnNotification.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "🔔 You have 0 pending urgent notifications", Toast.LENGTH_SHORT).show()
-        );
+        btnNotification.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, NotificationsActivity.class);
+            intent.putExtra("user_id", userId);
+            startActivity(intent);
+        });
 
         // -----------------------------
         // Bottom Navigation
@@ -217,9 +246,11 @@ public class MotherDashboardActivity extends AppCompatActivity {
             // Already on Home
         });
 
-        navAppointments.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "📅 Appointments: " + txtDoctorName.getText() + " (" + txtAppointmentDate.getText() + ")", Toast.LENGTH_LONG).show()
-        );
+        navAppointments.setOnClickListener(v -> {
+            Intent intent = new Intent(MotherDashboardActivity.this, AppointmentsActivity.class);
+            intent.putExtra("user_id", userId);
+            startActivity(intent);
+        });
 
         navHealth.setOnClickListener(v -> {
             Intent intent = new Intent(MotherDashboardActivity.this, HealthRecordsActivity.class);

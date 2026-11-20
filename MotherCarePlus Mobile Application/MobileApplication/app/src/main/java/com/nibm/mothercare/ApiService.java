@@ -51,6 +51,10 @@ public interface ApiService {
     @GET("api/mothers/{id}/dashboard")
     Call<Map<String, Object>> getMotherDashboard(@Path("id") int motherId);
 
+    // ================== ER DIAGRAM: APPOINTMENTS & DOCTORS ==================
+    @GET("api/mothers/{id}/appointments")
+    Call<List<Appointment>> getAppointments(@Path("id") int motherId);
+
     @POST("api/mothers/{id}/appointments")
     Call<ResponseBody> bookAppointment(
             @Path("id") int motherId,
@@ -59,4 +63,77 @@ public interface ApiService {
             @Query("appointmentTime") String appointmentTime,
             @Query("reason") String reason
     );
+
+    @PUT("api/mothers/{id}/appointments/{apptId}")
+    Call<Appointment> updateAppointment(
+            @Path("id") int motherId,
+            @Path("apptId") int apptId,
+            @Query("appointmentDate") String appointmentDate,
+            @Query("appointmentTime") String appointmentTime,
+            @Query("reason") String reason
+    );
+
+    @retrofit2.http.DELETE("api/mothers/{id}/appointments/{apptId}")
+    Call<ResponseBody> deleteAppointment(
+            @Path("id") int motherId,
+            @Path("apptId") int apptId
+    );
+
+    @GET("api/mothers/doctors")
+    Call<List<Doctor>> getDoctors();
+
+    // ================== ER DIAGRAM: HEALTH RECORDS ==================
+    @GET("api/mothers/{pregnancyId}/health-records")
+    Call<List<HealthRecord>> getHealthRecords(@Path("pregnancyId") int pregnancyId);
+
+    @POST("api/mothers/{pregnancyId}/health-records")
+    Call<ResponseBody> addHealthRecord(
+            @Path("pregnancyId") int pregnancyId,
+            @Body Map<String, Object> body
+    );
+
+    // ================== ER DIAGRAM: VACCINATIONS ==================
+    @GET("api/mothers/{id}/vaccinations")
+    Call<List<Vaccination>> getVaccinations(@Path("id") int motherId);
+
+    @POST("api/mothers/{id}/vaccinations")
+    Call<ResponseBody> addVaccination(
+            @Path("id") int motherId,
+            @Body Map<String, Object> body
+    );
+
+    // ================== ER DIAGRAM: BABY GROWTH ==================
+    @GET("api/mothers/{pregnancyId}/baby-growth")
+    Call<List<BabyGrowth>> getBabyGrowth(@Path("pregnancyId") int pregnancyId);
+
+    @POST("api/mothers/{pregnancyId}/baby-growth")
+    Call<ResponseBody> addBabyGrowth(
+            @Path("pregnancyId") int pregnancyId,
+            @Body Map<String, Object> body
+    );
+
+    // ================== ER DIAGRAM: PRESCRIPTIONS & REMINDERS ==================
+    @GET("api/mothers/{id}/reminders")
+    Call<List<Map<String, Object>>> getReminders(@Path("id") int motherId);
+
+    @POST("api/mothers/{id}/reminders")
+    Call<ResponseBody> addReminder(
+            @Path("id") int motherId,
+            @Body Map<String, Object> body
+    );
+
+    @PUT("api/mothers/{id}/reminders/{reminderId}/status")
+    Call<ResponseBody> updateReminderStatus(
+            @Path("id") int motherId,
+            @Path("reminderId") int reminderId,
+            @Query("status") String status
+    );
+
+    // ================== ER DIAGRAM: MEDICAL REPORTS ==================
+    @GET("api/mothers/{id}/medical-reports")
+    Call<List<MedicalReport>> getMedicalReports(@Path("id") int motherId);
+
+    // ================== ER DIAGRAM: NOTIFICATIONS ==================
+    @GET("api/mothers/{id}/notifications")
+    Call<List<NotificationItem>> getNotifications(@Path("id") int motherId);
 }
