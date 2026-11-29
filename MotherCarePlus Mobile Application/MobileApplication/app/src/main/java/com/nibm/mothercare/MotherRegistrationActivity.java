@@ -1,9 +1,11 @@
+
 package com.nibm.mothercare;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Toast;
+import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -13,6 +15,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.Calendar;
 import java.util.Locale;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -26,8 +29,8 @@ public class MotherRegistrationActivity extends AppCompatActivity {
     private TextInputEditText edtPhone;
     private TextInputEditText edtAddress;
     private TextInputEditText edtDateOfBirth;
-    private TextInputLayout   layoutDateOfBirth;
 
+    private TextInputLayout layoutDateOfBirth;
     private MaterialButton btnRegister;
 
     @Override
@@ -39,41 +42,52 @@ public class MotherRegistrationActivity extends AppCompatActivity {
             getSupportActionBar().hide();
         }
 
-        edtName           = findViewById(R.id.edtMotherName);
-        edtEmail          = findViewById(R.id.edtMotherEmail);
-        edtPassword       = findViewById(R.id.edtMotherPassword);
-        edtPhone          = findViewById(R.id.edtMotherPhone);
-        edtAddress        = findViewById(R.id.edtMotherAddress);
-        edtDateOfBirth    = findViewById(R.id.edtMotherDateOfBirth);
-        layoutDateOfBirth = findViewById(R.id.layoutMotherDateOfBirth);
+        edtName = findViewById(R.id.edtMotherName);
+        edtEmail = findViewById(R.id.edtMotherEmail);
+        edtPassword = findViewById(R.id.edtMotherPassword);
+        edtPhone = findViewById(R.id.edtMotherPhone);
+        edtAddress = findViewById(R.id.edtMotherAddress);
+        edtDateOfBirth = findViewById(R.id.edtMotherDateOfBirth);
+
+        layoutDateOfBirth =
+                findViewById(R.id.layoutMotherDateOfBirth);
 
         btnRegister = findViewById(R.id.btnRegisterMother);
 
-        android.widget.ImageView btnBack = findViewById(R.id.btnBack);
+        ImageView btnBack = findViewById(R.id.btnBack);
+
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> finish());
         }
 
-        // Open DatePicker when field or calendar icon is tapped
-        edtDateOfBirth.setOnClickListener(v -> openDatePicker());
+        edtDateOfBirth.setOnClickListener(
+                v -> openDatePicker()
+        );
+
         if (layoutDateOfBirth != null) {
-            layoutDateOfBirth.setEndIconOnClickListener(v -> openDatePicker());
+            layoutDateOfBirth.setEndIconOnClickListener(
+                    v -> openDatePicker()
+            );
         }
 
-        btnRegister.setOnClickListener(v -> registerMother());
+        btnRegister.setOnClickListener(
+                v -> registerMother()
+        );
     }
 
-    /** Opens a styled DatePickerDialog and fills the date field on selection. */
     private void openDatePicker() {
-        Calendar cal  = Calendar.getInstance();
-        int year  = cal.get(Calendar.YEAR);
+
+        Calendar cal = Calendar.getInstance();
+
+        int year = cal.get(Calendar.YEAR);
         int month = cal.get(Calendar.MONTH);
-        int day   = cal.get(Calendar.DAY_OF_MONTH);
+        int day = cal.get(Calendar.DAY_OF_MONTH);
 
         DatePickerDialog dialog = new DatePickerDialog(
                 this,
                 R.style.DatePickerTheme,
                 (view, selectedYear, selectedMonth, selectedDay) -> {
+
                     String date = String.format(
                             Locale.getDefault(),
                             "%04d-%02d-%02d",
@@ -81,25 +95,32 @@ public class MotherRegistrationActivity extends AppCompatActivity {
                             selectedMonth + 1,
                             selectedDay
                     );
+
                     edtDateOfBirth.setText(date);
                 },
-                year, month, day
+                year,
+                month,
+                day
         );
 
         // Mother must be at least 15 years old
         Calendar maxDate = Calendar.getInstance();
         maxDate.add(Calendar.YEAR, -15);
-        dialog.getDatePicker().setMaxDate(maxDate.getTimeInMillis());
+
+        dialog.getDatePicker().setMaxDate(
+                maxDate.getTimeInMillis()
+        );
 
         dialog.show();
     }
 
     private void registerMother() {
-        String name        = getText(edtName);
-        String email       = getText(edtEmail);
-        String password    = getText(edtPassword);
-        String phone       = getText(edtPhone);
-        String address     = getText(edtAddress);
+
+        String name = getText(edtName);
+        String email = getText(edtEmail);
+        String password = getText(edtPassword);
+        String phone = getText(edtPhone);
+        String address = getText(edtAddress);
         String dateOfBirth = getText(edtDateOfBirth);
 
         if (TextUtils.isEmpty(name)) {
@@ -107,23 +128,31 @@ public class MotherRegistrationActivity extends AppCompatActivity {
             edtName.requestFocus();
             return;
         }
+
         if (TextUtils.isEmpty(email)) {
             edtEmail.setError("Please enter mother's email");
             edtEmail.requestFocus();
             return;
         }
+
         if (TextUtils.isEmpty(password)) {
             edtPassword.setError("Please enter password");
             edtPassword.requestFocus();
             return;
         }
+
         if (password.length() < 6) {
-            edtPassword.setError("Password must contain at least 6 characters");
+            edtPassword.setError(
+                    "Password must contain at least 6 characters"
+            );
             edtPassword.requestFocus();
             return;
         }
+
         if (TextUtils.isEmpty(dateOfBirth)) {
-            edtDateOfBirth.setError("Please select date of birth");
+            edtDateOfBirth.setError(
+                    "Please select date of birth"
+            );
             openDatePicker();
             return;
         }
@@ -131,33 +160,77 @@ public class MotherRegistrationActivity extends AppCompatActivity {
         btnRegister.setEnabled(false);
         btnRegister.setText("Registering...");
 
-        Call<PregnantMother> call =
-                RetrofitClient.getApiService().registerMother(
-                        new MotherRegistrationRequest(name, email, password, phone, address, dateOfBirth)
+        MotherRegistrationRequest request =
+                new MotherRegistrationRequest(
+                        name,
+                        email,
+                        password,
+                        phone,
+                        address,
+                        dateOfBirth
                 );
 
-        call.enqueue(new Callback<PregnantMother>() {
+        Call<Map<String, Object>> call =
+                RetrofitClient.getApiService()
+                        .registerMother(request);
+
+        call.enqueue(new Callback<Map<String, Object>>() {
+
             @Override
             public void onResponse(
-                    Call<PregnantMother> call,
-                    Response<PregnantMother> response) {
+                    Call<Map<String, Object>> call,
+                    Response<Map<String, Object>> response) {
 
                 btnRegister.setEnabled(true);
-                btnRegister.setText("Register Mother  \u2192");
+                btnRegister.setText("Register Mother  →");
 
-                if (response.isSuccessful() && response.body() != null) {
-                    Toast.makeText(
-                            MotherRegistrationActivity.this,
-                            "Mother registered successfully \u2713",
-                            Toast.LENGTH_LONG
-                    ).show();
-                    finish();
-                } else {
-                    String message = "Registration failed";
-                    if (response.errorBody() != null) {
-                        try { message = response.errorBody().string(); }
-                        catch (Exception ignored) {}
+                if (response.isSuccessful()
+                        && response.body() != null) {
+
+                    Map<String, Object> result = response.body();
+
+                    Object successValue = result.get("success");
+
+                    boolean success = Boolean.TRUE.equals(
+                            successValue
+                    );
+
+                    String message = result.get("message") != null
+                            ? result.get("message").toString()
+                            : "Registration completed";
+
+                    if (success) {
+
+                        Toast.makeText(
+                                MotherRegistrationActivity.this,
+                                message,
+                                Toast.LENGTH_LONG
+                        ).show();
+
+                        finish();
+
+                    } else {
+
+                        Toast.makeText(
+                                MotherRegistrationActivity.this,
+                                message,
+                                Toast.LENGTH_LONG
+                        ).show();
                     }
+
+                } else {
+
+                    String message =
+                            "Registration failed. HTTP "
+                                    + response.code();
+
+                    try {
+                        if (response.errorBody() != null) {
+                            message = response.errorBody().string();
+                        }
+                    } catch (Exception ignored) {
+                    }
+
                     Toast.makeText(
                             MotherRegistrationActivity.this,
                             message,
@@ -167,20 +240,28 @@ public class MotherRegistrationActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<PregnantMother> call, Throwable t) {
+            public void onFailure(
+                    Call<Map<String, Object>> call,
+                    Throwable t) {
+
                 btnRegister.setEnabled(true);
-                btnRegister.setText("Register Mother  \u2192");
+                btnRegister.setText("Register Mother  →");
+
                 ConnectionErrorDialog.show(
                         MotherRegistrationActivity.this,
                         t.getMessage(),
-                        () -> registerMother()   // Retry: re-submit registration
+                        () -> registerMother()
                 );
             }
         });
     }
 
     private String getText(TextInputEditText editText) {
-        if (editText.getText() == null) return "";
+
+        if (editText.getText() == null) {
+            return "";
+        }
+
         return editText.getText().toString().trim();
     }
 }

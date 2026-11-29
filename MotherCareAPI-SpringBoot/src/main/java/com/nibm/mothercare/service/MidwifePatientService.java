@@ -89,13 +89,21 @@ public class MidwifePatientService {
         return pregnancyRepository.save(pregnancy);
     }
 
-    public HomeVisit recordHomeVisit(int assignmentId, String observations, String advice, String pregnancyProgress) {
+    public HomeVisit recordHomeVisit(
+            int assignmentId,
+            String visitDate,
+            String observations,
+            String advice,
+            String pregnancyProgress) {
+
         HomeVisit visit = new HomeVisit();
+
         visit.setAssignmentId(assignmentId);
-        visit.setVisitDate(LocalDate.now().toString());
+        visit.setVisitDate(visitDate);
         visit.setObservations(observations);
         visit.setAdvice(advice);
         visit.setPregnancyProgress(pregnancyProgress);
+
         return homeVisitRepository.save(visit);
     }
 

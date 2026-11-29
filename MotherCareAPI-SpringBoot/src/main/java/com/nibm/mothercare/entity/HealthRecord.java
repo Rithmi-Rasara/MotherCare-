@@ -26,11 +26,18 @@ public class HealthRecord {
     @Column(name = "blood_sugar")
     private Double bloodSugar;
 
+    // Water Intake in Litres
     @Column(name = "water_intake")
     private Double waterIntake;
 
     @Column(name = "notes")
     private String notes;
+
+    // Default constructor
+    public HealthRecord() {
+    }
+
+    // Getters
 
     public Integer getHealthId() {
         return healthId;
@@ -63,6 +70,8 @@ public class HealthRecord {
     public String getNotes() {
         return notes;
     }
+
+    // Setters
 
     public void setPregnancyId(Integer pregnancyId) {
         this.pregnancyId = pregnancyId;

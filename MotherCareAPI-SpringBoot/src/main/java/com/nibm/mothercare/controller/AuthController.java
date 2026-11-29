@@ -29,16 +29,27 @@ public class AuthController {
         this.motherRegistrationService = motherRegistrationService;
     }
 
-    /** POST /api/auth/login */
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<LoginResponse> login(
+            @RequestBody LoginRequest request) {
+
         LoginResponse response = authService.login(request);
+
         if (!response.isSuccess()) {
-            if ("Email and password are required".equals(response.getMessage())) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+
+            if ("Email and password are required"
+                    .equals(response.getMessage())) {
+
+                return ResponseEntity
+                        .status(HttpStatus.BAD_REQUEST)
+                        .body(response);
             }
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body(response);
         }
+
         return ResponseEntity.ok(response);
     }
 

@@ -8,6 +8,10 @@ import java.util.List;
 
 @Repository
 public interface FeedbackRepository extends JpaRepository<Feedback, Integer> {
-    List<Feedback> findByMotherIdOrderByCreatedAtDesc(Integer motherId);
+
+    // Get all feedback ordered by newest first
     List<Feedback> findAllByOrderByCreatedAtDesc();
+
+    // Get feedback belonging to a specific mother
+    List<Feedback> findByMotherIdOrderByCreatedAtDesc(Integer motherId);
 }

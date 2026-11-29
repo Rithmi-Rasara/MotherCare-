@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="#FAF6FC"
     android:fitsSystemWindows="true">
 
-    <!-- TOP HEADER (CLEAN TOP PADDING, NO CLIPPING) -->
+    <!-- TOP HEADER -->
     <RelativeLayout
         android:id="@+id/topHeader"
         android:layout_width="match_parent"
@@ -52,7 +53,6 @@
                 android:textColor="#985AB5"
                 android:textSize="12sp"
                 android:textStyle="bold" />
-
         </LinearLayout>
 
         <ImageButton
@@ -66,9 +66,7 @@
             android:padding="11dp"
             android:src="@drawable/ic_notifications"
             android:tint="#985AB5" />
-
     </RelativeLayout>
-
 
     <!-- SCROLLABLE CONTENT -->
     <ScrollView
@@ -84,7 +82,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingBottom="24dp">
-
 
             <!-- PREGNANCY STATUS CARD -->
             <LinearLayout
@@ -125,7 +122,6 @@
                             android:text="2nd Trimester • Normal Progress"
                             android:textColor="#F3E8F7"
                             android:textSize="13sp" />
-
                     </LinearLayout>
 
                     <ImageView
@@ -134,9 +130,7 @@
                         android:contentDescription="Pregnancy"
                         android:src="@drawable/ic_pregnancy"
                         android:tint="#FFFFFF" />
-
                 </LinearLayout>
-
 
                 <TextView
                     android:id="@+id/txtWeeks"
@@ -148,7 +142,6 @@
                     android:textSize="26sp"
                     android:textStyle="bold" />
 
-                <!-- Baby Size indicator -->
                 <TextView
                     android:id="@+id/txtBabySize"
                     android:layout_width="wrap_content"
@@ -157,7 +150,6 @@
                     android:text="Baby Size: ~1.1 kg • Length ~37.6 cm (Eggplant 🍆)"
                     android:textColor="#F3E8F7"
                     android:textSize="12sp" />
-
 
                 <ProgressBar
                     android:id="@+id/pregnancyProgress"
@@ -169,7 +161,6 @@
                     android:progress="28"
                     android:progressTint="#FFFFFF"
                     android:backgroundTint="#D7B6E1" />
-
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -193,8 +184,63 @@
                         android:textColor="#FFFFFF"
                         android:textSize="12sp"
                         android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- REMINDERS -->
+            <LinearLayout
+                android:id="@+id/btnReminders"
+                android:layout_width="match_parent"
+                android:layout_height="75dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="20dp"
+                android:background="@drawable/white_card_background"
+                android:elevation="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="15dp">
+
+                <ImageView
+                    android:layout_width="45dp"
+                    android:layout_height="45dp"
+                    android:background="@drawable/circle_background"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_calendar"
+                    android:tint="#985AB5"
+                    android:contentDescription="Reminders" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="My Reminders 🔔"
+                        android:textColor="#3D3045"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Manage checkups, medicines and vaccinations"
+                        android:textColor="#8A7F91"
+                        android:textSize="12sp" />
 
                 </LinearLayout>
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_arrow_right"
+                    android:tint="#985AB5"
+                    android:contentDescription="Open reminders" />
 
             </LinearLayout>
 
@@ -242,13 +288,10 @@
                         android:text="Eat a variety of nutritious foods for you and your baby's healthy growth."
                         android:textColor="#756A7D"
                         android:textSize="12sp" />
-
                 </LinearLayout>
-
             </LinearLayout>
 
-
-            <!-- DAILY HEALTH TRACKER OVERVIEW -->
+            <!-- DAILY HEALTH TRACKERS -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -259,8 +302,7 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-
-            <!-- TRACKERS ROW 1 (Water & Kicks) -->
+            <!-- TRACKERS ROW 1 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -314,7 +356,6 @@
                         android:text="+ Tap to log"
                         android:textColor="#3498DB"
                         android:textSize="10sp" />
-
                 </LinearLayout>
 
                 <!-- KICK COUNTER -->
@@ -362,13 +403,10 @@
                         android:text="+ Log Kick"
                         android:textColor="#E91E63"
                         android:textSize="10sp" />
-
                 </LinearLayout>
-
             </LinearLayout>
 
-
-            <!-- TRACKERS ROW 2 (Blood Pressure, Weight, Blood Sugar) -->
+            <!-- TRACKERS ROW 2 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -414,7 +452,6 @@
                         android:textColor="#3D3045"
                         android:textSize="15sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
 
                 <!-- WEIGHT -->
@@ -455,7 +492,6 @@
                         android:textColor="#3D3045"
                         android:textSize="15sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
 
                 <!-- BLOOD SUGAR -->
@@ -495,13 +531,10 @@
                         android:textColor="#3D3045"
                         android:textSize="15sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
-
             </LinearLayout>
 
-
-            <!-- NEXT APPOINTMENT CARD -->
+            <!-- NEXT APPOINTMENT -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -558,7 +591,6 @@
                         android:text="12 October 2026 • 10:30 AM"
                         android:textColor="#756A7D"
                         android:textSize="13sp" />
-
                 </LinearLayout>
 
                 <ImageView
@@ -567,11 +599,9 @@
                     android:contentDescription="Open"
                     android:src="@drawable/ic_arrow_right"
                     android:tint="#985AB5" />
-
             </LinearLayout>
 
-
-            <!-- COMPLETE PREGNANCY CARE / QUICK ACCESS -->
+            <!-- COMPLETE PREGNANCY SERVICES -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -582,8 +612,7 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-
-            <!-- SERVICES GRID ROW 1 -->
+            <!-- SERVICES ROW: MEDICATION, VACCINES, REPORTS -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -620,7 +649,6 @@
                         android:textColor="#4A3A50"
                         android:textSize="11sp"
                         android:gravity="center" />
-
                 </LinearLayout>
 
                 <!-- VACCINATION -->
@@ -628,8 +656,8 @@
                     android:id="@+id/btnVaccination"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginEnd="4dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
                     android:layout_weight="1"
                     android:background="@drawable/quick_action_background"
                     android:elevation="2dp"
@@ -652,7 +680,6 @@
                         android:textColor="#4A3A50"
                         android:textSize="11sp"
                         android:gravity="center" />
-
                 </LinearLayout>
 
                 <!-- REPORTS -->
@@ -683,12 +710,10 @@
                         android:textColor="#4A3A50"
                         android:textSize="11sp"
                         android:gravity="center" />
-
                 </LinearLayout>
-
             </LinearLayout>
 
-            <!-- SERVICES GRID ROW 2 -->
+            <!-- NUTRITION AND EXERCISE GUIDES -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -697,9 +722,73 @@
                 android:layout_marginEnd="20dp"
                 android:orientation="horizontal">
 
-                <!-- CHAT WITH DOCTOR -->
+                <!-- NUTRITION GUIDE -->
                 <LinearLayout
-                    android:id="@+id/btnDoctorChat"
+                    android:id="@+id/btnNutritionGuide"
+                    android:layout_width="0dp"
+                    android:layout_height="82dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/quick_action_background"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:src="@drawable/ic_food"
+                        android:contentDescription="Nutrition Guide"
+                        android:tint="#985AB5" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Nutrition Guide"
+                        android:textColor="#4A3A50"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <!-- EXERCISE GUIDE -->
+                <LinearLayout
+                    android:id="@+id/btnExerciseGuide"
+                    android:layout_width="0dp"
+                    android:layout_height="82dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="5dp"
+                    android:background="@drawable/quick_action_background"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:src="@drawable/ic_guidance"
+                        android:contentDescription="Exercise Guide"
+                        android:tint="#985AB5" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Exercise Guide"
+                        android:textColor="#4A3A50"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- FEEDBACK AND DELIVERY INFO -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="20dp"
+                android:orientation="horizontal">
+
+                <!-- FEEDBACK -->
+                <LinearLayout
+                    android:id="@+id/btnFeedback"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_marginEnd="5dp"
@@ -713,56 +802,23 @@
                     <ImageView
                         android:layout_width="28dp"
                         android:layout_height="28dp"
-                        android:contentDescription="Doctor Chat"
-                        android:src="@drawable/ic_chat"
+                        android:contentDescription="Feedback"
+                        android:src="@drawable/ic_feedback"
                         android:tint="#985AB5" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Doctor Chat"
+                        android:text="Feedback"
                         android:textColor="#4A3A50"
                         android:textSize="11sp"
                         android:gravity="center" />
-
                 </LinearLayout>
 
-                <!-- CONTRACTION TIMER -->
+                <!-- DELIVERY INFO -->
                 <LinearLayout
-                    android:id="@+id/btnContractionTimer"
-                    android:layout_width="0dp"
-                    android:layout_height="100dp"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/quick_action_background"
-                    android:elevation="2dp"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="8dp">
-
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:contentDescription="Contraction Timer"
-                        android:src="@drawable/ic_timer"
-                        android:tint="#985AB5" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Contractions"
-                        android:textColor="#4A3A50"
-                        android:textSize="11sp"
-                        android:gravity="center" />
-
-                </LinearLayout>
-
-                <!-- NEARBY HOSPITALS -->
-                <LinearLayout
-                    android:id="@+id/btnNearbyHospitals"
+                    android:id="@+id/btnDeliveryInfo"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_marginStart="5dp"
@@ -776,25 +832,77 @@
                     <ImageView
                         android:layout_width="28dp"
                         android:layout_height="28dp"
-                        android:contentDescription="Hospitals"
-                        android:src="@drawable/ic_hospital"
+                        android:contentDescription="Delivery Info"
+                        android:src="@drawable/ic_delivery"
                         android:tint="#985AB5" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Hospitals"
+                        android:text="Delivery"
                         android:textColor="#4A3A50"
                         android:textSize="11sp"
                         android:gravity="center" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- NEARBY HOSPITALS -->
+            <LinearLayout
+                android:id="@+id/btnNearbyHospitals"
+                android:layout_width="match_parent"
+                android:layout_height="75dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="20dp"
+                android:background="@drawable/white_card_background"
+                android:elevation="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="45dp"
+                    android:layout_height="45dp"
+                    android:background="@drawable/circle_background"
+                    android:gravity="center"
+                    android:text="🏥"
+                    android:textSize="23sp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Nearby Hospitals"
+                        android:textColor="#3D3045"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Find hospitals near your location"
+                        android:textColor="#8A7F91"
+                        android:textSize="12sp" />
 
                 </LinearLayout>
 
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_arrow_right"
+                    android:contentDescription="Open nearby hospitals" />
+
             </LinearLayout>
 
-
-            <!-- EMERGENCY SOS ASSISTANCE -->
+            <!-- EMERGENCY SOS -->
             <LinearLayout
                 android:id="@+id/btnEmergency"
                 android:layout_width="match_parent"
@@ -837,22 +945,18 @@
                         android:text="Tap for immediate emergency &amp; ambulance support"
                         android:textColor="#FFF1F1"
                         android:textSize="11sp" />
-
                 </LinearLayout>
 
                 <ImageView
                     android:layout_width="22dp"
                     android:layout_height="22dp"
-                    android:contentDescription="Emergency"
+                    android:contentDescription="Arrow"
                     android:src="@drawable/ic_arrow_right"
                     android:tint="#FFFFFF" />
-
             </LinearLayout>
 
         </LinearLayout>
-
     </ScrollView>
-
 
     <!-- FIXED BOTTOM NAVIGATION -->
     <LinearLayout
@@ -874,8 +978,8 @@
             android:orientation="vertical">
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="37dp"
+                android:layout_height="13dp"
                 android:contentDescription="Home"
                 android:src="@drawable/ic_home"
                 android:tint="#985AB5" />
@@ -888,14 +992,13 @@
                 android:textColor="#985AB5"
                 android:textSize="11sp"
                 android:textStyle="bold" />
-
         </LinearLayout>
 
         <!-- APPOINTMENTS -->
         <LinearLayout
             android:id="@+id/navAppointments"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
             android:orientation="vertical">
@@ -914,7 +1017,6 @@
                 android:text="Clinic"
                 android:textColor="#8E8294"
                 android:textSize="11sp" />
-
         </LinearLayout>
 
         <!-- HEALTH TRACKER -->
@@ -940,7 +1042,6 @@
                 android:text="Tracker"
                 android:textColor="#8E8294"
                 android:textSize="11sp" />
-
         </LinearLayout>
 
         <!-- PROFILE -->
@@ -966,7 +1067,6 @@
                 android:text="Profile"
                 android:textColor="#8E8294"
                 android:textSize="11sp" />
-
         </LinearLayout>
 
     </LinearLayout>

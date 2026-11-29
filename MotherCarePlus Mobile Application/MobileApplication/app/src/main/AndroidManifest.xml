@@ -3,8 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
+        android:name=".MyApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -14,6 +18,39 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MotherCare"
         android:usesCleartextTraffic="true">
+        <activity
+            android:name=".ReminderActivity"
+            android:exported="false" />
+
+        <receiver
+            android:name=".MedicineReminderReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <activity
+            android:name=".HospitalListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".EditMotherProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".EditMidwifeContactActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DueDateCalculatorActivity"
+            android:exported="false" />
+        <activity
+            android:name=".PregnancyTrackerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".KickCounterActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MotherProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".PregnancyGuideActivity"
+            android:exported="false" />
         <activity
             android:name=".AppointmentsActivity"
             android:exported="false" />
@@ -61,6 +98,15 @@
             android:exported="false"
             android:theme="@style/Theme.MotherCare.Login"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".FeedbackActivity"
+            android:exported="false" />
+        <activity
+            android:name=".HealthAdviceActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DeliveryInfoActivity"
+            android:exported="false" />
         <activity
             android:name=".GetStartedActivity"
             android:exported="true">

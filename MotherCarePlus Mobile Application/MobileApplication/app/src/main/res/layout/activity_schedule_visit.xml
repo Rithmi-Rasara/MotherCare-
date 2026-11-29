@@ -119,10 +119,17 @@
                         android:layout_height="48dp"
                         android:layout_marginTop="8dp"
                         android:background="@drawable/edittext_background"
-                        android:hint="e.g. 2026-10-10 10:00 AM"
+                        android:hint="Select visit date and time"
                         android:textColor="#3D3045"
                         android:textColorHint="#A098A6"
-                        android:textSize="14sp" />
+                        android:textSize="14sp"
+                        android:focusable="false"
+                        android:clickable="true"
+                        android:cursorVisible="false"
+                        android:drawableEnd="@drawable/ic_calendar"
+                        android:drawablePadding="10dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp" />
 
                     <TextView
                         android:layout_width="wrap_content"

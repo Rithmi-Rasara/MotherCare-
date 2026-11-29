@@ -3,6 +3,7 @@ package com.nibm.mothercare;
 import com.google.gson.annotations.SerializedName;
 
 public class Vaccination {
+
     @SerializedName("vaccinationId")
     private int vaccinationId;
 
@@ -21,31 +22,54 @@ public class Vaccination {
     @SerializedName("status")
     private String status;
 
-    public Vaccination() {}
-
-    public Vaccination(int vaccinationId, String vaccineName, String vaccinationDate, String nextDate, String status) {
-        this.vaccinationId = vaccinationId;
-        this.vaccineName = vaccineName;
-        this.vaccinationDate = vaccinationDate;
-        this.nextDate = nextDate;
-        this.status = status;
+    public Vaccination() {
     }
 
-    public int getVaccinationId() { return vaccinationId; }
-    public void setVaccinationId(int vaccinationId) { this.vaccinationId = vaccinationId; }
+    public int getVaccinationId() {
+        return vaccinationId;
+    }
 
-    public int getMotherId() { return motherId; }
-    public void setMotherId(int motherId) { this.motherId = motherId; }
+    public int getMotherId() {
+        return motherId;
+    }
 
-    public String getVaccineName() { return vaccineName; }
-    public void setVaccineName(String vaccineName) { this.vaccineName = vaccineName; }
+    public String getVaccineName() {
+        return vaccineName;
+    }
 
-    public String getVaccinationDate() { return vaccinationDate; }
-    public void setVaccinationDate(String vaccinationDate) { this.vaccinationDate = vaccinationDate; }
+    public String getVaccinationDate() {
+        return vaccinationDate;
+    }
 
-    public String getNextDate() { return nextDate; }
-    public void setNextDate(String nextDate) { this.nextDate = nextDate; }
+    public String getNextDate() {
+        return nextDate;
+    }
 
-    public String getStatus() { return status != null ? status : "SCHEDULED"; }
-    public void setStatus(String status) { this.status = status; }
+    public String getStatus() {
+        return status != null ? status : "SCHEDULED";
+    }
+
+    public void setVaccinationId(int vaccinationId) {
+        this.vaccinationId = vaccinationId;
+    }
+
+    public void setMotherId(int motherId) {
+        this.motherId = motherId;
+    }
+
+    public void setVaccineName(String vaccineName) {
+        this.vaccineName = vaccineName;
+    }
+
+    public void setVaccinationDate(String vaccinationDate) {
+        this.vaccinationDate = vaccinationDate;
+    }
+
+    public void setNextDate(String nextDate) {
+        this.nextDate = nextDate;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
 }

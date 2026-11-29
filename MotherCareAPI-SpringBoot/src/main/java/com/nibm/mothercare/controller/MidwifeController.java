@@ -88,36 +88,75 @@ public class MidwifeController {
 
     /** POST /api/midwife/visits - record a home visit */
     @PostMapping("/visits")
-    public ResponseEntity<HomeVisit> recordVisit(
-            @RequestBody(required = false) Map<String, Object> body,
-            @RequestParam(value = "assignmentId", required = false) Integer queryAssignmentId,
-            @RequestParam(value = "observations", required = false) String queryObservations,
-            @RequestParam(value = "advice", required = false) String queryAdvice,
-            @RequestParam(value = "pregnancyProgress", required = false) String queryPregnancyProgress) {
+    public ResponseEntity<?> recordVisit(
 
-        int assignmentId = queryAssignmentId != null ? queryAssignmentId : 1;
+            @RequestBody(required = false) Map<String, Object> body,
+
+            @RequestParam(value = "assignmentId", required = false)
+            Integer queryAssignmentId,
+
+            @RequestParam(value = "visitDate", required = false)
+            String queryVisitDate,
+
+            @RequestParam(value = "observations", required = false)
+            String queryObservations,
+
+            @RequestParam(value = "advice", required = false)
+            String queryAdvice,
+
+            @RequestParam(value = "pregnancyProgress", required = false)
+            String queryPregnancyProgress) {
+
+        Integer assignmentId = queryAssignmentId;
+        String visitDate = queryVisitDate;
         String observations = queryObservations;
         String advice = queryAdvice;
         String pregnancyProgress = queryPregnancyProgress;
 
         if (body != null) {
+
             if (body.get("assignmentId") != null) {
-                assignmentId = ((Number) body.get("assignmentId")).intValue();
+                assignmentId =
+                        ((Number) body.get("assignmentId")).intValue();
             }
-            if (body.get("observations") != null) observations = (String) body.get("observations");
-            if (body.get("advice") != null) advice = (String) body.get("advice");
-            if (body.get("pregnancyProgress") != null) pregnancyProgress = (String) body.get("pregnancyProgress");
+
+            if (body.get("visitDate") != null) {
+                visitDate = String.valueOf(body.get("visitDate"));
+            }
+
+            if (body.get("observations") != null) {
+                observations = String.valueOf(body.get("observations"));
+            }
+
+            if (body.get("advice") != null) {
+                advice = String.valueOf(body.get("advice"));
+            }
+
+            if (body.get("pregnancyProgress") != null) {
+                pregnancyProgress =
+                        String.valueOf(body.get("pregnancyProgress"));
+            }
         }
 
-        return ResponseEntity.ok(midwifePatientService.recordHomeVisit(
-                assignmentId, observations, advice, pregnancyProgress));
-    }
+        if (assignmentId == null || assignmentId <= 0) {
+            return ResponseEntity.badRequest()
+                    .body("Valid assignmentId is required");
+        }
 
-    /** GET /api/midwife/visits?assignment_id={id} - view visit history */
-    @GetMapping("/visits")
-    public ResponseEntity<List<HomeVisit>> getVisitHistory(
-            @RequestParam("assignment_id") int assignmentId) {
-        return ResponseEntity.ok(midwifePatientService.getVisitHistory(assignmentId));
+        if (visitDate == null || visitDate.isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body("Visit date and time are required");
+        }
+
+        HomeVisit savedVisit = midwifePatientService.recordHomeVisit(
+                assignmentId,
+                visitDate,
+                observations,
+                advice,
+                pregnancyProgress
+        );
+
+        return ResponseEntity.ok(savedVisit);
     }
 
     // ===================== ASSIGNMENTS =====================

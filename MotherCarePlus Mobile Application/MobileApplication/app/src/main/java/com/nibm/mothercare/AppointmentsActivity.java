@@ -2,8 +2,9 @@ package com.nibm.mothercare;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.os.Bundle;
-import android.view.View;
+import android.view.Gravity;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -20,23 +21,39 @@ import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.View;
+
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
+
 public class AppointmentsActivity extends AppCompatActivity {
 
     private ImageView btnBack;
     private Spinner spinnerDoctors;
-    private EditText edtAppointmentDate, edtAppointmentTime, edtReason;
+
+    private EditText edtAppointmentDate;
+    private EditText edtAppointmentTime;
+    private EditText edtReason;
+
     private MaterialButton btnBookAppointment;
     private LinearLayout appointmentsContainer;
 
     private int motherId;
+
     private List<Doctor> doctorList = new ArrayList<>();
     private List<Appointment> appointmentList = new ArrayList<>();
+
+    private boolean doctorsLoaded = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,354 +64,999 @@ public class AppointmentsActivity extends AppCompatActivity {
             getSupportActionBar().hide();
         }
 
-        motherId = getIntent().getIntExtra("user_id", 1);
+        // Get actual Mother ID
+        motherId = getIntent().getIntExtra("mother_id", -1);
+
+        if (motherId <= 0) {
+            Toast.makeText(this,
+                    "Mother ID not found. Please login again.",
+                    Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
+        initializeViews();
+        setupListeners();
+
+        loadDoctors();
+        loadAppointmentsFromDatabase();
+    }
+
+    private void initializeViews() {
 
         btnBack = findViewById(R.id.btnBack);
         spinnerDoctors = findViewById(R.id.spinnerDoctors);
+
         edtAppointmentDate = findViewById(R.id.edtAppointmentDate);
         edtAppointmentTime = findViewById(R.id.edtAppointmentTime);
         edtReason = findViewById(R.id.edtReason);
+
         btnBookAppointment = findViewById(R.id.btnBookAppointment);
         appointmentsContainer = findViewById(R.id.appointmentsContainer);
+    }
+
+    private void setupListeners() {
 
         btnBack.setOnClickListener(v -> finish());
 
-        // Setup DatePicker on Click
-        edtAppointmentDate.setOnClickListener(v -> showDatePicker(edtAppointmentDate));
+        edtAppointmentDate.setOnClickListener(
+                v -> showDatePicker(edtAppointmentDate)
+        );
 
-        // Load Doctors and Appointments from MySQL Database
-        loadDoctors();
-        loadAppointmentsFromDatabase();
+        edtAppointmentTime.setOnClickListener(
+                v -> showTimePicker(edtAppointmentTime)
+        );
 
-        btnBookAppointment.setOnClickListener(v -> handleBookAppointment());
+        btnBookAppointment.setOnClickListener(
+                v -> handleBookAppointment()
+        );
     }
 
+    // ================= DATE PICKER =================
+
     private void showDatePicker(EditText target) {
-        Calendar c = Calendar.getInstance();
-        DatePickerDialog dialog = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
-            String formatted = String.format("%04d-%02d-%02d", year, month + 1, dayOfMonth);
-            target.setText(formatted);
-        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+
+        Calendar calendar = Calendar.getInstance();
+
+        DatePickerDialog dialog = new DatePickerDialog(
+                this,
+                (view, year, month, day) -> {
+
+                    String date = String.format(
+                            Locale.US,
+                            "%04d-%02d-%02d",
+                            year,
+                            month + 1,
+                            day
+                    );
+
+                    target.setText(date);
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+        );
+
+        dialog.getDatePicker().setMinDate(
+                System.currentTimeMillis() - 1000
+        );
+
         dialog.show();
     }
 
-    private void loadDoctors() {
-        RetrofitClient.getApiService().getDoctors().enqueue(new Callback<List<Doctor>>() {
-            @Override
-            public void onResponse(Call<List<Doctor>> call, Response<List<Doctor>> response) {
-                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
-                    doctorList = response.body();
-                } else {
-                    populateDefaultDoctors();
-                }
-                bindDoctorSpinner();
-            }
+    // ================= TIME PICKER =================
 
-            @Override
-            public void onFailure(Call<List<Doctor>> call, Throwable t) {
-                populateDefaultDoctors();
-                bindDoctorSpinner();
-            }
+    // ================= BEAUTIFUL TIME PICKER =================
+
+    private void showTimePicker(EditText target) {
+
+        Calendar calendar = Calendar.getInstance();
+
+        int currentHour = calendar.get(Calendar.HOUR_OF_DAY);
+        int currentMinute = calendar.get(Calendar.MINUTE);
+
+        MaterialTimePicker picker = new MaterialTimePicker.Builder()
+                .setTimeFormat(TimeFormat.CLOCK_12H)
+                .setHour(currentHour)
+                .setMinute(currentMinute)
+                .setTitleText("Select Appointment Time")
+                .setInputMode(MaterialTimePicker.INPUT_MODE_CLOCK)
+                .build();
+
+        picker.addOnPositiveButtonClickListener(v -> {
+
+            int hour = picker.getHour();
+            int minute = picker.getMinute();
+
+            // Keep backend time format as HH:mm
+            String selectedTime = String.format(
+                    Locale.US,
+                    "%02d:%02d",
+                    hour,
+                    minute
+            );
+
+            target.setText(selectedTime);
         });
+
+        picker.show(
+                getSupportFragmentManager(),
+                "APPOINTMENT_TIME_PICKER"
+        );
     }
 
-    private void populateDefaultDoctors() {
-        doctorList = new ArrayList<>();
-        doctorList.add(new Doctor(1, "Dr. Sarah Fernando", "Obstetrics & Gynecology", "0771234567"));
-        doctorList.add(new Doctor(2, "Dr. Priyantha Perera", "Maternal-Fetal Medicine", "0719876543"));
-        doctorList.add(new Doctor(3, "Dr. Anoma Silva", "Pediatrician / Clinic MOH", "0703344556"));
+    // ================= LOAD DOCTORS =================
+
+    private void loadDoctors() {
+
+        spinnerDoctors.setEnabled(false);
+
+        RetrofitClient.getApiService()
+                .getDoctors()
+                .enqueue(new Callback<List<Doctor>>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<List<Doctor>> call,
+                            Response<List<Doctor>> response) {
+
+                        if (response.isSuccessful()
+                                && response.body() != null
+                                && !response.body().isEmpty()) {
+
+                            doctorList = response.body();
+
+                            doctorsLoaded = true;
+
+                            bindDoctorSpinner();
+
+                        } else {
+
+                            doctorsLoaded = false;
+
+                            doctorList.clear();
+
+                            bindDoctorSpinner();
+
+                            Toast.makeText(
+                                    AppointmentsActivity.this,
+                                    "No doctors available.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            Call<List<Doctor>> call,
+                            Throwable t) {
+
+                        doctorsLoaded = false;
+
+                        doctorList.clear();
+
+                        bindDoctorSpinner();
+
+                        Toast.makeText(
+                                AppointmentsActivity.this,
+                                "Failed to load doctors: "
+                                        + t.getMessage(),
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                });
     }
 
     private void bindDoctorSpinner() {
-        ArrayAdapter<Doctor> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, doctorList);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+
+        List<String> doctorNames = new ArrayList<>();
+
+        if (doctorList.isEmpty()) {
+
+            doctorNames.add("No doctors available");
+
+        } else {
+
+            for (Doctor doctor : doctorList) {
+
+                doctorNames.add(
+                        doctor.getName()
+                                + " ("
+                                + doctor.getSpecialization()
+                                + ")"
+                );
+            }
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                doctorNames
+        );
+
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
         spinnerDoctors.setAdapter(adapter);
+
+        spinnerDoctors.setEnabled(doctorsLoaded);
     }
 
-    // =========================================================================
-    // READ (FETCH) FROM MYSQL DATABASE
-    // =========================================================================
+    // ================= LOAD APPOINTMENTS =================
+
     private void loadAppointmentsFromDatabase() {
+
         appointmentsContainer.removeAllViews();
-        appointmentList.clear();
 
-        RetrofitClient.getApiService().getAppointments(motherId).enqueue(new Callback<List<Appointment>>() {
-            @Override
-            public void onResponse(Call<List<Appointment>> call, Response<List<Appointment>> response) {
-                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
-                    appointmentList = response.body();
-                    for (Appointment appt : appointmentList) {
-                        addAppointmentCard(appt);
+        showMessage("Loading appointments...");
+
+        RetrofitClient.getApiService()
+                .getAppointments(motherId)
+                .enqueue(new Callback<List<Appointment>>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<List<Appointment>> call,
+                            Response<List<Appointment>> response) {
+
+                        appointmentsContainer.removeAllViews();
+
+                        if (response.isSuccessful()
+                                && response.body() != null) {
+
+                            appointmentList = response.body();
+
+                            if (appointmentList.isEmpty()) {
+
+                                showMessage("No appointments yet.");
+
+                            } else {
+
+                                for (Appointment appointment
+                                        : appointmentList) {
+
+                                    addAppointmentCard(appointment);
+                                }
+                            }
+
+                        } else {
+
+                            showMessage(
+                                    "Unable to load appointments. Error: "
+                                            + response.code()
+                            );
+                        }
                     }
-                } else {
-                    addDefaultAppointments();
-                }
-            }
 
-            @Override
-            public void onFailure(Call<List<Appointment>> call, Throwable t) {
-                addDefaultAppointments();
-            }
-        });
+                    @Override
+                    public void onFailure(
+                            Call<List<Appointment>> call,
+                            Throwable t) {
+
+                        appointmentsContainer.removeAllViews();
+
+                        showMessage(
+                                "Connection failed. Please try again."
+                        );
+                    }
+                });
     }
 
-    private void addDefaultAppointments() {
-        Appointment a1 = new Appointment(1, 1, "Dr. Sarah Fernando (MOH Clinic)", "2026-10-10", "10:00 AM", "Routine pregnancy checkup", "SCHEDULED");
-        Appointment a2 = new Appointment(6, 1, "Dr. Sarah Fernando", "2026-10-25", "09:00 AM", "Blood Pressure and Weight Monitoring", "SCHEDULED");
-        appointmentList.add(a1);
-        appointmentList.add(a2);
-        addAppointmentCard(a1);
-        addAppointmentCard(a2);
+    // ================= EMPTY MESSAGE =================
+
+    private void showMessage(String message) {
+
+        TextView textView = new TextView(this);
+
+        textView.setText(message);
+        textView.setTextColor(0xFF756A7D);
+        textView.setTextSize(14);
+        textView.setGravity(Gravity.CENTER);
+        textView.setPadding(20, 30, 20, 30);
+
+        appointmentsContainer.addView(textView);
     }
 
-    // =========================================================================
-    // RENDER APPOINTMENT CARD (WITH UPDATE & DELETE BUTTONS)
-    // =========================================================================
-    private void addAppointmentCard(Appointment appt) {
+    // ================= APPOINTMENT CARD =================
+
+    private void addAppointmentCard(Appointment appointment) {
+
         CardView card = new CardView(this);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.setMargins(0, 0, 0, 24);
-        card.setLayoutParams(params);
+
+        LinearLayout.LayoutParams cardParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+
+        cardParams.setMargins(0, 0, 0, 24);
+
+        card.setLayoutParams(cardParams);
         card.setCardElevation(4);
         card.setRadius(24);
         card.setCardBackgroundColor(0xFFFFFFFF);
 
         LinearLayout layout = new LinearLayout(this);
+
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(32, 28, 32, 28);
 
-        // Header row: Doctor name + Status Chip
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.HORIZONTAL);
+        // Doctor name
 
-        TextView txtDoc = new TextView(this);
-        txtDoc.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f));
-        txtDoc.setText(appt.getDoctorName());
-        txtDoc.setTextColor(0xFF3D3045);
-        txtDoc.setTextSize(15);
-        txtDoc.setTypeface(null, android.graphics.Typeface.BOLD);
-        header.addView(txtDoc);
+        TextView txtDoctor = new TextView(this);
+
+        txtDoctor.setText(appointment.getDoctorName());
+        txtDoctor.setTextColor(0xFF3D3045);
+        txtDoctor.setTextSize(16);
+        txtDoctor.setTypeface(null, android.graphics.Typeface.BOLD);
+
+        layout.addView(txtDoctor);
+
+        // Status
 
         TextView txtStatus = new TextView(this);
-        txtStatus.setText(" " + appt.getStatus() + " ");
-        txtStatus.setTextColor(0xFF985AB5);
-        txtStatus.setTextSize(11);
-        txtStatus.setTypeface(null, android.graphics.Typeface.BOLD);
-        txtStatus.setBackgroundResource(R.drawable.quick_action_background);
-        header.addView(txtStatus);
-        layout.addView(header);
 
-        // Date and Time
+        txtStatus.setText("Status: " + appointment.getStatus());
+        txtStatus.setTextColor(0xFF985AB5);
+        txtStatus.setTextSize(12);
+        txtStatus.setPadding(0, 8, 0, 0);
+
+        layout.addView(txtStatus);
+
+        // Date and time
+
         TextView txtDateTime = new TextView(this);
-        txtDateTime.setText("📅 " + appt.getAppointmentDate() + " • ⏰ " + appt.getAppointmentTime());
+
+        txtDateTime.setText(
+                "Date: " + appointment.getAppointmentDate()
+                        + "\nTime: " + appointment.getAppointmentTime()
+        );
+
         txtDateTime.setTextColor(0xFF756A7D);
         txtDateTime.setTextSize(13);
-        txtDateTime.setPadding(0, 10, 0, 0);
+        txtDateTime.setPadding(0, 12, 0, 0);
+
         layout.addView(txtDateTime);
 
         // Reason
+
         TextView txtReason = new TextView(this);
-        txtReason.setText("Reason: " + (appt.getReason() != null ? appt.getReason() : "Routine Checkup"));
+
+        txtReason.setText(
+                "Reason: "
+                        + (appointment.getReason() != null
+                        ? appointment.getReason()
+                        : "Not specified")
+        );
+
         txtReason.setTextColor(0xFF4D394F);
-        txtReason.setTextSize(12);
-        txtReason.setPadding(0, 6, 0, 0);
+        txtReason.setTextSize(13);
+        txtReason.setPadding(0, 8, 0, 0);
+
         layout.addView(txtReason);
 
-        // Action Buttons Row: [ Edit / Reschedule ] and [ Delete / Cancel ]
-        LinearLayout btnRow = new LinearLayout(this);
-        btnRow.setOrientation(LinearLayout.HORIZONTAL);
-        btnRow.setPadding(0, 20, 0, 0);
+        // Buttons
+
+        LinearLayout buttonRow = new LinearLayout(this);
+
+        buttonRow.setOrientation(LinearLayout.HORIZONTAL);
+        buttonRow.setPadding(0, 20, 0, 0);
 
         MaterialButton btnEdit = new MaterialButton(this);
-        LinearLayout.LayoutParams editParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f);
+
+        LinearLayout.LayoutParams editParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1
+                );
+
         btnEdit.setLayoutParams(editParams);
-        btnEdit.setText("✏️ Edit / Reschedule");
+        btnEdit.setText("Edit / Reschedule");
+        btnEdit.setTextSize(11);
         btnEdit.setTextColor(0xFF985AB5);
-        btnEdit.setTextSize(12);
         btnEdit.setBackgroundColor(0x00000000);
-        btnEdit.setOnClickListener(v -> showEditAppointmentDialog(appt, txtDateTime, txtReason));
-        btnRow.addView(btnEdit);
+
+        btnEdit.setOnClickListener(
+                v -> showEditAppointmentDialog(
+                        appointment,
+                        txtDateTime,
+                        txtReason,
+                        txtStatus,
+                        card
+                )
+        );
+
+        buttonRow.addView(btnEdit);
 
         MaterialButton btnDelete = new MaterialButton(this);
-        LinearLayout.LayoutParams delParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f);
-        btnDelete.setLayoutParams(delParams);
-        btnDelete.setText("🗑️ Delete");
-        btnDelete.setTextColor(0xFFE74C3C);
-        btnDelete.setTextSize(12);
-        btnDelete.setBackgroundColor(0x00000000);
-        btnDelete.setOnClickListener(v -> confirmDeleteAppointment(appt, card));
-        btnRow.addView(btnDelete);
 
-        layout.addView(btnRow);
+        LinearLayout.LayoutParams deleteParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1
+                );
+
+        btnDelete.setLayoutParams(deleteParams);
+        btnDelete.setText("Cancel Visit");
+        btnDelete.setTextSize(11);
+        btnDelete.setTextColor(0xFFE74C3C);
+        btnDelete.setBackgroundColor(0x00000000);
+
+        btnDelete.setOnClickListener(
+                v -> confirmDeleteAppointment(appointment, card)
+        );
+
+        buttonRow.addView(btnDelete);
+
+        layout.addView(buttonRow);
+
         card.addView(layout);
+
         appointmentsContainer.addView(card);
     }
 
-    // =========================================================================
-    // UPDATE APPOINTMENT (PUT ENDPOINT)
-    // =========================================================================
-    private void showEditAppointmentDialog(Appointment appt, TextView txtDateTime, TextView txtReason) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Edit Appointment");
+    // ================= UPDATE APPOINTMENT =================
 
-        LinearLayout dialogLayout = new LinearLayout(this);
-        dialogLayout.setOrientation(LinearLayout.VERTICAL);
-        dialogLayout.setPadding(50, 30, 50, 10);
+    // ================= BEAUTIFUL EDIT APPOINTMENT DIALOG =================
 
-        TextView lblDate = new TextView(this);
-        lblDate.setText("Appointment Date (YYYY-MM-DD):");
-        lblDate.setTextColor(0xFF3D3045);
-        dialogLayout.addView(lblDate);
+    private void showEditAppointmentDialog(
+            Appointment appointment,
+            TextView txtDateTime,
+            TextView txtReason,
+            TextView txtStatus,
+            CardView card) {
 
-        EditText edtDate = new EditText(this);
-        edtDate.setText(appt.getAppointmentDate());
-        edtDate.setClickable(true);
+        // ================= MAIN LAYOUT =================
+
+        LinearLayout mainLayout = new LinearLayout(this);
+        mainLayout.setOrientation(LinearLayout.VERTICAL);
+        mainLayout.setPadding(24, 24, 24, 26);
+
+        GradientDrawable mainBackground = new GradientDrawable();
+        mainBackground.setColor(Color.WHITE);
+        mainBackground.setCornerRadius(26);
+
+        mainLayout.setBackground(mainBackground);
+
+        // ================= HEADER =================
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(22, 22, 22, 22);
+
+        GradientDrawable headerBackground = new GradientDrawable();
+        headerBackground.setColor(0xFF985AB5);
+        headerBackground.setCornerRadius(18);
+
+        header.setBackground(headerBackground);
+
+        TextView title = new TextView(this);
+        title.setText("Reschedule Appointment");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(19);
+        title.setTypeface(null, Typeface.BOLD);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Update your appointment details");
+        subtitle.setTextColor(0xFFF3E5F5);
+        subtitle.setTextSize(13);
+        subtitle.setPadding(0, 7, 0, 0);
+
+        header.addView(title);
+        header.addView(subtitle);
+
+        mainLayout.addView(header);
+
+        // ================= SECTION TITLE =================
+
+        TextView sectionTitle = new TextView(this);
+        sectionTitle.setText("Appointment Details");
+        sectionTitle.setTextColor(0xFF493653);
+        sectionTitle.setTextSize(15);
+        sectionTitle.setTypeface(null, Typeface.BOLD);
+        sectionTitle.setPadding(2, 24, 0, 14);
+
+        mainLayout.addView(sectionTitle);
+
+        // ================= DATE FIELD =================
+
+        EditText edtDate = createEditField(
+                "Select appointment date",
+                appointment.getAppointmentDate()
+        );
+
         edtDate.setFocusable(false);
-        edtDate.setOnClickListener(v -> showDatePicker(edtDate));
-        dialogLayout.addView(edtDate);
+        edtDate.setClickable(true);
 
-        TextView lblTime = new TextView(this);
-        lblTime.setText("Appointment Time:");
-        lblTime.setTextColor(0xFF3D3045);
-        lblTime.setPadding(0, 15, 0, 0);
-        dialogLayout.addView(lblTime);
+        edtDate.setOnClickListener(
+                v -> showDatePicker(edtDate)
+        );
 
-        EditText edtTime = new EditText(this);
-        edtTime.setText(appt.getAppointmentTime());
-        dialogLayout.addView(edtTime);
+        mainLayout.addView(edtDate);
 
-        TextView lblReason = new TextView(this);
-        lblReason.setText("Reason for Visit:");
-        lblReason.setTextColor(0xFF3D3045);
-        lblReason.setPadding(0, 15, 0, 0);
-        dialogLayout.addView(lblReason);
+        // ================= TIME FIELD =================
 
-        EditText edtResReason = new EditText(this);
-        edtResReason.setText(appt.getReason());
-        dialogLayout.addView(edtResReason);
+        EditText edtTime = createEditField(
+                "Select appointment time",
+                appointment.getAppointmentTime()
+        );
 
-        builder.setView(dialogLayout);
+        edtTime.setFocusable(false);
+        edtTime.setClickable(true);
 
-        builder.setPositiveButton("Save Changes", (dialog, which) -> {
-            String updatedDate = edtDate.getText().toString().trim();
-            String updatedTime = edtTime.getText().toString().trim();
-            String updatedReason = edtResReason.getText().toString().trim();
+        LinearLayout.LayoutParams timeParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        58
+                );
 
-            if (updatedDate.isEmpty()) {
-                Toast.makeText(this, "Date cannot be empty", Toast.LENGTH_SHORT).show();
+        timeParams.setMargins(0, 14, 0, 0);
+        edtTime.setLayoutParams(timeParams);
+
+        edtTime.setOnClickListener(
+                v -> showTimePicker(edtTime)
+        );
+
+        mainLayout.addView(edtTime);
+
+        // ================= REASON FIELD =================
+
+        EditText edtVisitReason = createEditField(
+                "Enter reason for visit",
+                appointment.getReason()
+        );
+
+        edtVisitReason.setSingleLine(false);
+        edtVisitReason.setMinLines(3);
+        edtVisitReason.setMaxLines(4);
+        edtVisitReason.setGravity(Gravity.TOP | Gravity.START);
+
+        LinearLayout.LayoutParams reasonParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        95
+                );
+
+        reasonParams.setMargins(0, 14, 0, 0);
+        edtVisitReason.setLayoutParams(reasonParams);
+
+        mainLayout.addView(edtVisitReason);
+
+        // ================= BUTTON ROW =================
+
+        LinearLayout buttonRow = new LinearLayout(this);
+
+        buttonRow.setOrientation(LinearLayout.HORIZONTAL);
+        buttonRow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+
+        LinearLayout.LayoutParams rowParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+
+        rowParams.setMargins(0, 28, 0, 0);
+
+        buttonRow.setLayoutParams(rowParams);
+
+        // ================= CANCEL BUTTON =================
+
+        MaterialButton btnCancel = new MaterialButton(this);
+
+        btnCancel.setText("Cancel");
+        btnCancel.setTextSize(12);
+        btnCancel.setAllCaps(false);
+        btnCancel.setTextColor(0xFF985AB5);
+
+        btnCancel.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(0xFFF3EAF7)
+        );
+
+        btnCancel.setCornerRadius(12);
+        btnCancel.setElevation(0);
+
+        btnCancel.setInsetTop(0);
+        btnCancel.setInsetBottom(0);
+        btnCancel.setInsetLeft(0);
+        btnCancel.setInsetRight(0);
+
+        LinearLayout.LayoutParams cancelParams =
+                new LinearLayout.LayoutParams(
+                        dpToPx(85),
+                        dpToPx(44)
+                );
+
+        cancelParams.setMargins(0, 0, dpToPx(8), 0);
+
+        btnCancel.setLayoutParams(cancelParams);
+
+        buttonRow.addView(btnCancel);
+
+        // ================= UPDATE BUTTON =================
+
+        MaterialButton btnUpdate = new MaterialButton(this);
+
+        btnUpdate.setText("Update");
+        btnUpdate.setTextSize(12);
+        btnUpdate.setAllCaps(false);
+        btnUpdate.setTextColor(Color.WHITE);
+
+        btnUpdate.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(0xFF985AB5)
+        );
+
+        btnUpdate.setCornerRadius(12);
+        btnUpdate.setElevation(2);
+
+        btnUpdate.setInsetTop(0);
+        btnUpdate.setInsetBottom(0);
+        btnUpdate.setInsetLeft(0);
+        btnUpdate.setInsetRight(0);
+
+        LinearLayout.LayoutParams updateParams =
+                new LinearLayout.LayoutParams(
+                        dpToPx(105),
+                        dpToPx(44)
+                );
+
+        btnUpdate.setLayoutParams(updateParams);
+
+        buttonRow.addView(btnUpdate);
+
+        // Add buttons inside dialog
+
+        mainLayout.addView(buttonRow);
+
+        // ================= CREATE DIALOG =================
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(mainLayout)
+                .create();
+
+        dialog.show();
+
+        if (dialog.getWindow() != null) {
+
+            dialog.getWindow().setBackgroundDrawableResource(
+                    android.R.color.transparent
+            );
+
+            dialog.getWindow().setLayout(
+                    (int) (getResources()
+                            .getDisplayMetrics().widthPixels * 0.92),
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+
+            dialog.getWindow().setDimAmount(0.65f);
+        }
+
+        // ================= CANCEL ACTION =================
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        // ================= UPDATE ACTION =================
+
+        btnUpdate.setOnClickListener(v -> {
+
+            String date = edtDate.getText().toString().trim();
+
+            String time = edtTime.getText().toString().trim();
+
+            String reason = edtVisitReason.getText()
+                    .toString().trim();
+
+            if (date.isEmpty()) {
+                edtDate.setError("Please select a date");
                 return;
             }
 
-            // Call PUT endpoint on Spring Boot
-            RetrofitClient.getApiService().updateAppointment(motherId, appt.getAppointmentId(), updatedDate, updatedTime, updatedReason)
-                    .enqueue(new Callback<Appointment>() {
-                        @Override
-                        public void onResponse(Call<Appointment> call, Response<Appointment> response) {
-                            appt.setAppointmentDate(updatedDate);
-                            appt.setAppointmentTime(updatedTime);
-                            appt.setReason(updatedReason);
+            if (time.isEmpty()) {
+                edtTime.setError("Please select a time");
+                return;
+            }
 
-                            txtDateTime.setText("📅 " + updatedDate + " • ⏰ " + updatedTime);
-                            txtReason.setText("Reason: " + updatedReason);
-                            Toast.makeText(AppointmentsActivity.this, "✓ Database updated successfully!", Toast.LENGTH_SHORT).show();
-                        }
+            if (reason.isEmpty()) {
+                edtVisitReason.setError("Please enter a reason");
+                return;
+            }
 
-                        @Override
-                        public void onFailure(Call<Appointment> call, Throwable t) {
-                            appt.setAppointmentDate(updatedDate);
-                            appt.setAppointmentTime(updatedTime);
-                            appt.setReason(updatedReason);
+            btnUpdate.setEnabled(false);
+            btnUpdate.setText("Updating...");
 
-                            txtDateTime.setText("📅 " + updatedDate + " • ⏰ " + updatedTime);
-                            txtReason.setText("Reason: " + updatedReason);
-                            Toast.makeText(AppointmentsActivity.this, "Updated appointment locally!", Toast.LENGTH_SHORT).show();
-                        }
-                    });
+            dialog.dismiss();
+
+            updateAppointment(
+                    appointment,
+                    date,
+                    time,
+                    reason,
+                    txtDateTime,
+                    txtReason,
+                    txtStatus,
+                    card
+            );
         });
-
-        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
-        builder.show();
     }
 
-    // =========================================================================
-    // DELETE APPOINTMENT (DELETE ENDPOINT)
-    // =========================================================================
-    private void confirmDeleteAppointment(Appointment appt, CardView cardView) {
+// ================= DP TO PIXELS =================
+
+    private int dpToPx(int dp) {
+        return (int) (dp * getResources()
+                .getDisplayMetrics().density + 0.5f);
+    }
+
+// ================= CUSTOM PURPLE INPUT FIELD =================
+
+    private EditText createEditField(String hint, String value) {
+
+        EditText editText = new EditText(this);
+
+        editText.setHint(hint);
+        editText.setText(value != null ? value : "");
+        editText.setTextSize(14);
+        editText.setTextColor(0xFF493653);
+        editText.setHintTextColor(0xFF9B8DA3);
+        editText.setPadding(18, 14, 18, 14);
+
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(0xFFFAF6FC);
+        background.setCornerRadius(16);
+        background.setStroke(2, 0xFFE9D8F0);
+
+        editText.setBackground(background);
+
+        editText.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+        );
+
+        return editText;
+    }
+
+    private void updateAppointment(
+            Appointment appointment,
+            String date,
+            String time,
+            String reason,
+            TextView txtDateTime,
+            TextView txtReason,
+            TextView txtStatus,
+            CardView card) {
+
+        RetrofitClient.getApiService()
+                .updateAppointment(
+                        motherId,
+                        appointment.getAppointmentId(),
+                        date,
+                        time,
+                        reason
+                )
+                .enqueue(new Callback<Appointment>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<Appointment> call,
+                            Response<Appointment> response) {
+
+                        if (response.isSuccessful()) {
+
+                            Toast.makeText(
+                                    AppointmentsActivity.this,
+                                    "Appointment updated successfully!",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                            loadAppointmentsFromDatabase();
+
+                        } else {
+
+                            Toast.makeText(
+                                    AppointmentsActivity.this,
+                                    "Update failed: " + response.code(),
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            Call<Appointment> call,
+                            Throwable t) {
+
+                        Toast.makeText(
+                                AppointmentsActivity.this,
+                                "Connection failed. Update not confirmed.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                });
+    }
+
+    // ================= DELETE APPOINTMENT =================
+
+    private void confirmDeleteAppointment(
+            Appointment appointment,
+            CardView card) {
+
         new AlertDialog.Builder(this)
-                .setTitle("Delete Appointment")
-                .setMessage("Are you sure you want to delete this appointment from the database?")
-                .setPositiveButton("Delete", (dialog, which) -> {
-                    RetrofitClient.getApiService().deleteAppointment(motherId, appt.getAppointmentId())
+                .setTitle("Cancel Appointment")
+                .setMessage(
+                        "Are you sure you want to cancel this appointment?"
+                )
+                .setPositiveButton("Yes, Cancel", (dialog, which) -> {
+
+                    RetrofitClient.getApiService()
+                            .deleteAppointment(
+                                    motherId,
+                                    appointment.getAppointmentId()
+                            )
                             .enqueue(new Callback<ResponseBody>() {
+
                                 @Override
-                                public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                                    appointmentsContainer.removeView(cardView);
-                                    appointmentList.remove(appt);
-                                    Toast.makeText(AppointmentsActivity.this, "✓ Appointment deleted from database", Toast.LENGTH_SHORT).show();
+                                public void onResponse(
+                                        Call<ResponseBody> call,
+                                        Response<ResponseBody> response) {
+
+                                    if (response.isSuccessful()) {
+
+                                        Toast.makeText(
+                                                AppointmentsActivity.this,
+                                                "Appointment cancelled.",
+                                                Toast.LENGTH_SHORT
+                                        ).show();
+
+                                        loadAppointmentsFromDatabase();
+
+                                    } else {
+
+                                        Toast.makeText(
+                                                AppointmentsActivity.this,
+                                                "Delete failed: "
+                                                        + response.code(),
+                                                Toast.LENGTH_LONG
+                                        ).show();
+                                    }
                                 }
 
                                 @Override
-                                public void onFailure(Call<ResponseBody> call, Throwable t) {
-                                    appointmentsContainer.removeView(cardView);
-                                    appointmentList.remove(appt);
-                                    Toast.makeText(AppointmentsActivity.this, "Appointment removed", Toast.LENGTH_SHORT).show();
+                                public void onFailure(
+                                        Call<ResponseBody> call,
+                                        Throwable t) {
+
+                                    Toast.makeText(
+                                            AppointmentsActivity.this,
+                                            "Connection failed. Delete not confirmed.",
+                                            Toast.LENGTH_LONG
+                                    ).show();
                                 }
                             });
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton("No", null)
                 .show();
     }
 
-    // =========================================================================
-    // CREATE (BOOK) APPOINTMENT (POST ENDPOINT)
-    // =========================================================================
+    // ================= BOOK APPOINTMENT =================
+
     private void handleBookAppointment() {
+
         String date = edtAppointmentDate.getText().toString().trim();
+
         String time = edtAppointmentTime.getText().toString().trim();
+
         String reason = edtReason.getText().toString().trim();
 
+        if (!doctorsLoaded || doctorList.isEmpty()) {
+
+            Toast.makeText(this,
+                    "No doctors available. Please try again.",
+                    Toast.LENGTH_SHORT).show();
+
+            return;
+        }
+
         if (date.isEmpty()) {
+
             edtAppointmentDate.setError("Please select a date");
             return;
         }
 
-        int selectedDocId = 1;
-        String selectedDocName = "Dr. Sarah Fernando";
-        if (spinnerDoctors.getSelectedItem() instanceof Doctor) {
-            Doctor doc = (Doctor) spinnerDoctors.getSelectedItem();
-            selectedDocId = doc.getDoctorId();
-            selectedDocName = doc.getName();
+        if (time.isEmpty()) {
+
+            edtAppointmentTime.setError("Please select a time");
+            return;
         }
 
-        final int finalDocId = selectedDocId;
-        final String finalDocName = selectedDocName;
+        if (reason.isEmpty()) {
+
+            edtReason.setError("Please enter reason for visit");
+            return;
+        }
+
+        int selectedPosition = spinnerDoctors.getSelectedItemPosition();
+
+        if (selectedPosition < 0
+                || selectedPosition >= doctorList.size()) {
+
+            Toast.makeText(this,
+                    "Please select a doctor.",
+                    Toast.LENGTH_SHORT).show();
+
+            return;
+        }
+
+        Doctor selectedDoctor = doctorList.get(selectedPosition);
+
+        int doctorId = selectedDoctor.getDoctorId();
 
         btnBookAppointment.setEnabled(false);
         btnBookAppointment.setText("Booking...");
 
-        RetrofitClient.getApiService().bookAppointment(motherId, finalDocId, date, time.isEmpty() ? "10:00 AM" : time, reason)
+        RetrofitClient.getApiService()
+                .bookAppointment(
+                        motherId,
+                        doctorId,
+                        date,
+                        time,
+                        reason
+                )
                 .enqueue(new Callback<ResponseBody>() {
+
                     @Override
-                    public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                    public void onResponse(
+                            Call<ResponseBody> call,
+                            Response<ResponseBody> response) {
+
                         btnBookAppointment.setEnabled(true);
-                        btnBookAppointment.setText("Confirm Appointment  ✓");
-                        Toast.makeText(AppointmentsActivity.this, "✓ Appointment successfully booked in database!", Toast.LENGTH_SHORT).show();
 
-                        Appointment newAppt = new Appointment(99, finalDocId, finalDocName, date, time.isEmpty() ? "10:00 AM" : time, reason, "CONFIRMED");
-                        addAppointmentCard(newAppt);
+                        btnBookAppointment.setText(
+                                "Confirm Appointment  ✓"
+                        );
 
-                        edtAppointmentDate.setText("");
-                        edtReason.setText("");
+                        if (response.isSuccessful()) {
+
+                            Toast.makeText(
+                                    AppointmentsActivity.this,
+                                    "Appointment booked successfully!",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                            edtAppointmentDate.setText("");
+                            edtAppointmentTime.setText("");
+                            edtReason.setText("");
+
+                            loadAppointmentsFromDatabase();
+
+                        } else {
+
+                            Toast.makeText(
+                                    AppointmentsActivity.this,
+                                    "Booking failed: " + response.code(),
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
                     }
 
                     @Override
-                    public void onFailure(Call<ResponseBody> call, Throwable t) {
+                    public void onFailure(
+                            Call<ResponseBody> call,
+                            Throwable t) {
+
                         btnBookAppointment.setEnabled(true);
-                        btnBookAppointment.setText("Confirm Appointment  ✓");
-                        Toast.makeText(AppointmentsActivity.this, "Appointment scheduled locally!", Toast.LENGTH_SHORT).show();
-                        Appointment newAppt = new Appointment(99, finalDocId, finalDocName, date, time.isEmpty() ? "10:00 AM" : time, reason, "CONFIRMED");
-                        addAppointmentCard(newAppt);
+
+                        btnBookAppointment.setText(
+                                "Confirm Appointment  ✓"
+                        );
+
+                        Toast.makeText(
+                                AppointmentsActivity.this,
+                                "Connection failed. Appointment not confirmed.",
+                                Toast.LENGTH_LONG
+                        ).show();
                     }
                 });
     }

@@ -9,6 +9,8 @@ import java.util.Optional;
 
 @Repository
 public interface PregnancyRepository extends JpaRepository<Pregnancy, Integer> {
+
     List<Pregnancy> findByMotherId(Integer motherId);
+
     Optional<Pregnancy> findFirstByMotherIdOrderByPregnancyIdDesc(Integer motherId);
 }

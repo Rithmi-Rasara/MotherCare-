@@ -261,6 +261,31 @@ public class MotherService {
         return feedbackRepository.save(f);
     }
 
+    // ===================== DELIVERY INFORMATION =====================
+
+    public Map<String, Object> getDeliveryInfo(int motherId) {
+
+        Map<String, Object> data = new HashMap<>();
+
+        Optional<Pregnancy> pregnancyOpt =
+                pregnancyRepository.findFirstByMotherIdOrderByPregnancyIdDesc(motherId);
+
+        data.put("motherId", motherId);
+
+        if (pregnancyOpt.isEmpty()) {
+            data.put("expectedDeliveryDate", null);
+            data.put("status", "No pregnancy record found");
+            return data;
+        }
+
+        Pregnancy pregnancy = pregnancyOpt.get();
+
+        data.put("expectedDeliveryDate", pregnancy.getDueDate());
+        data.put("status", pregnancy.getStatus());
+
+        return data;
+    }
+
     // ===================== CONTENT =====================
 
     public List<NutritionGuide> getNutritionGuides() {
@@ -279,56 +304,239 @@ public class MotherService {
 
     // ===================== MOTHER DASHBOARD =====================
 
-    public Map<String, Object> getDashboard(int userId) {
+    public Map<String, Object> getDashboard(int motherId) {
+
         Map<String, Object> data = new HashMap<>();
-        Optional<PregnantMother> motherOpt = motherRepository.findById(userId);
-        if (motherOpt.isEmpty()) {
-            motherOpt = motherRepository.findByUser_UserId(userId);
-        }
+
+        Optional<PregnantMother> motherOpt =
+                motherRepository.findById(motherId);
+
         if (motherOpt.isEmpty()) {
             data.put("success", false);
             data.put("message", "Mother not found");
             return data;
         }
+
         PregnantMother mother = motherOpt.get();
+
         data.put("success", true);
         data.put("motherId", mother.getMotherId());
-        data.put("name", mother.getUser() != null ? mother.getUser().getName() : "Mother");
 
-        Optional<Pregnancy> pregnancyOpt = pregnancyRepository.findFirstByMotherIdOrderByPregnancyIdDesc(mother.getMotherId());
-        if (pregnancyOpt.isPresent()) {
-            Pregnancy p = pregnancyOpt.get();
-            data.put("pregnancyId", p.getPregnancyId());
-            data.put("currentWeek", p.getCurrentWeek() != null ? p.getCurrentWeek() : 28);
-            data.put("dueDate", p.getDueDate() != null ? p.getDueDate().toString() : "2026-12-20");
-            data.put("status", p.getStatus() != null ? p.getStatus() : "Active");
-            int week = p.getCurrentWeek() != null ? p.getCurrentWeek() : 28;
-            String trimester = week <= 12 ? "1st Trimester" : (week <= 27 ? "2nd Trimester" : "3rd Trimester");
-            data.put("trimester", trimester);
+        // Mother name
+        String motherName = mother.getName();
 
-            List<HealthRecord> records = healthRecordRepository.findByPregnancyId(p.getPregnancyId());
-            if (!records.isEmpty()) {
-                HealthRecord latest = records.get(records.size() - 1);
-                data.put("latestWeight", latest.getWeight());
-                data.put("latestBloodPressure", latest.getBloodPressure());
-                data.put("latestBloodSugar", latest.getBloodSugar());
-                data.put("latestWaterIntake", latest.getWaterIntake());
-            }
-        } else {
-            data.put("currentWeek", 28);
-            data.put("trimester", "2nd Trimester");
-            data.put("dueDate", "2026-12-20");
+        if ((motherName == null || motherName.isBlank())
+                && mother.getUser() != null) {
+            motherName = mother.getUser().getName();
         }
 
-        List<Appointment> appts = appointmentRepository.findByMotherId(mother.getMotherId());
-        data.put("appointments", appts);
+        data.put("name", motherName);
+        data.put("phone", mother.getPhone());
+        data.put("address", mother.getAddress());
 
-        List<Reminder> reminders = reminderRepository.findByMotherIdOrderByReminderDateAscReminderTimeAsc(mother.getMotherId());
-        data.put("reminders", reminders);
+        // Get latest pregnancy
+        Optional<Pregnancy> pregnancyOpt =
+                pregnancyRepository.findFirstByMotherIdOrderByPregnancyIdDesc(
+                        motherId
+                );
 
-        List<Vaccination> vaccinations = vaccinationRepository.findByMotherIdOrderByVaccinationDateAsc(mother.getMotherId());
-        data.put("vaccinations", vaccinations);
+        if (pregnancyOpt.isEmpty()) {
+
+            data.put("pregnancyId", null);
+            data.put("currentWeek", null);
+            data.put("dueDate", null);
+            data.put("status", null);
+            data.put("trimester", null);
+
+            data.put("latestWeight", null);
+            data.put("latestBloodPressure", null);
+            data.put("latestBloodSugar", null);
+            data.put("latestWaterIntake", 0.0);
+
+            data.put("babyLength", null);
+            data.put("babyWeight", null);
+
+            return data;
+        }
+
+        Pregnancy pregnancy = pregnancyOpt.get();
+
+        int pregnancyId = pregnancy.getPregnancyId();
+
+        data.put("pregnancyId", pregnancyId);
+        data.put("currentWeek", pregnancy.getCurrentWeek());
+        data.put("dueDate", pregnancy.getDueDate());
+        data.put("status", pregnancy.getStatus());
+
+        // Calculate trimester
+        Integer week = pregnancy.getCurrentWeek();
+
+        if (week != null && week > 0) {
+
+            if (week <= 12) {
+                data.put("trimester", "1st Trimester");
+            } else if (week <= 27) {
+                data.put("trimester", "2nd Trimester");
+            } else {
+                data.put("trimester", "3rd Trimester");
+            }
+
+        } else {
+            data.put("trimester", null);
+        }
+
+        // Get health records
+        List<HealthRecord> records =
+                healthRecordRepository.findByPregnancyId(pregnancyId);
+
+        // Sort latest record first
+        records.sort((a, b) -> {
+
+            String dateA = a.getRecordDate() == null
+                    ? "" : a.getRecordDate();
+
+            String dateB = b.getRecordDate() == null
+                    ? "" : b.getRecordDate();
+
+            int dateCompare = dateB.compareTo(dateA);
+
+            if (dateCompare != 0) {
+                return dateCompare;
+            }
+
+            Integer idA = a.getHealthId() == null ? 0 : a.getHealthId();
+            Integer idB = b.getHealthId() == null ? 0 : b.getHealthId();
+
+            return idB.compareTo(idA);
+        });
+
+        // Get latest available health values separately
+        Double latestWeight = null;
+        String latestBloodPressure = null;
+        Double latestBloodSugar = null;
+        Double latestWaterIntake = 0.0;
+
+        for (HealthRecord record : records) {
+
+            if (latestWeight == null && record.getWeight() != null) {
+                latestWeight = record.getWeight();
+            }
+
+            if (latestBloodPressure == null
+                    && record.getBloodPressure() != null
+                    && !record.getBloodPressure().isBlank()) {
+
+                latestBloodPressure = record.getBloodPressure();
+            }
+
+            if (latestBloodSugar == null && record.getBloodSugar() != null) {
+                latestBloodSugar = record.getBloodSugar();
+            }
+
+            if (latestWaterIntake == 0.0
+                    && record.getWaterIntake() != null) {
+
+                latestWaterIntake = record.getWaterIntake();
+            }
+        }
+
+        data.put("latestWeight", latestWeight);
+        data.put("latestBloodPressure", latestBloodPressure);
+        data.put("latestBloodSugar", latestBloodSugar);
+        data.put("latestWaterIntake", latestWaterIntake);
+
+        // Baby growth records
+        List<BabyGrowth> growthRecords =
+                babyGrowthRepository.findByPregnancyId(pregnancyId);
+
+        BabyGrowth latestGrowth = null;
+
+        if (growthRecords != null && !growthRecords.isEmpty()) {
+
+            latestGrowth = growthRecords.stream()
+                    .filter(g -> g.getWeek() != null)
+                    .max((a, b) ->
+                            Integer.compare(a.getWeek(), b.getWeek()))
+                    .orElse(null);
+        }
+
+        if (latestGrowth != null) {
+            data.put("babyLength", latestGrowth.getLength());
+            data.put("babyWeight", latestGrowth.getWeight());
+            data.put("babyGrowthWeek", latestGrowth.getWeek());
+        } else {
+            data.put("babyLength", null);
+            data.put("babyWeight", null);
+            data.put("babyGrowthWeek", null);
+        }
+
+        // Appointments
+        data.put(
+                "appointments",
+                appointmentRepository.findByMotherId(motherId)
+        );
+
+        // Reminders
+        data.put(
+                "reminders",
+                reminderRepository.findByMotherIdOrderByReminderDateAscReminderTimeAsc(
+                        motherId
+                )
+        );
+
+        // Vaccinations
+        data.put(
+                "vaccinations",
+                vaccinationRepository.findByMotherIdOrderByVaccinationDateAsc(
+                        motherId
+                )
+        );
 
         return data;
+    }
+
+    // ===================== UPDATE DAILY WATER INTAKE =====================
+
+    public HealthRecord updateWaterIntake(
+            int pregnancyId,
+            Double amount
+    ) {
+
+        if (amount == null || amount < 0 || amount > 3.5) {
+            throw new IllegalArgumentException("Invalid water intake amount");
+        }
+
+        Pregnancy pregnancy = pregnancyRepository.findById(pregnancyId)
+                .orElseThrow(() ->
+                        new RuntimeException("Pregnancy not found")
+                );
+
+        String today = LocalDate.now().toString();
+
+        Optional<HealthRecord> existingRecord =
+                healthRecordRepository
+                        .findFirstByPregnancyIdAndRecordDateOrderByHealthIdDesc(
+                                pregnancyId,
+                                today
+                        );
+
+        HealthRecord record;
+
+        if (existingRecord.isPresent()) {
+
+            record = existingRecord.get();
+
+        } else {
+
+            record = new HealthRecord();
+
+            record.setPregnancyId(pregnancy.getPregnancyId());
+            record.setRecordDate(today);
+        }
+
+        // Preserve existing health values
+        record.setWaterIntake(amount);
+
+        return healthRecordRepository.save(record);
     }
 }

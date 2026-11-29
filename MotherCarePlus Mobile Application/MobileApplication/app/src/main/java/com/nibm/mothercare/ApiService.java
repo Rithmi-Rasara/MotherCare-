@@ -6,31 +6,112 @@ import java.util.Map;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
-import retrofit2.http.Field;
-import retrofit2.http.FormUrlEncoded;
 import retrofit2.http.GET;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
-
+import retrofit2.http.DELETE;
 
 public interface ApiService {
 
+    // -------------------- Nutrition Guide --------------------
+
+    @GET("api/nutrition/guide")
+    Call<ResponseBody> getNutritionGuide();
+
+
+    // -------------------- Exercise Guide --------------------
+
+    @GET("api/exercise/guide")
+    Call<ResponseBody> getExerciseGuide();
+
+
+    // -------------------- Emergency SOS --------------------
+
+    // No server call – handled locally via SMS/Push
+
+
+    // -------------------- Feedback --------------------
+
+    @POST("api/feedback")
+    Call<ResponseBody> submitFeedback(@Body Feedback feedback);
+
+
+    // -------------------- Health Advice (Midwife) --------------------
+
+    @GET("api/midwife/health-advice")
+    Call<List<HealthAdvice>> getHealthAdvice();
+
+    @POST("api/midwife/health-advice")
+    Call<ResponseBody> postHealthAdvice(@Body HealthAdvice advice);
+
+
+    // -------------------- Delivery Monitoring --------------------
+
+    @GET("api/mothers/{id}/delivery")
+    Call<DeliveryInfo> getDeliveryInfo(
+            @Path("id") int motherId
+    );
+
+
+    // -------------------- Home Visit Management --------------------
+
+    @GET("api/midwife/visits/{midwifeId}")
+    Call<List<Visit>> getVisits(
+            @Path("midwifeId") int midwifeId
+    );
+
+    @GET("api/users/pregnant-mothers")
+    Call<List<PregnantMother>> getPregnantMothers();
+
+    @POST("api/midwife/visits")
+    Call<ResponseBody> addVisit(@Body Visit visit);
+
+    @PUT("api/midwife/visits/{visitId}")
+    Call<ResponseBody> updateVisit(
+            @Path("visitId") int visitId,
+            @Body Visit visit
+    );
+
+
+    // -------------------- Health Records Update (Midwife) --------------------
+
+    @PUT("api/mothers/{motherId}/health-records/{recordId}")
+    Call<ResponseBody> updateHealthRecord(
+            @Path("motherId") int motherId,
+            @Path("recordId") int recordId,
+            @Body HealthRecord record
+    );
+
+
+    // ================== AUTHENTICATION ==================
+
     @POST("api/auth/login")
     Call<LoginResponse> login(@Body LoginRequest request);
+
+    @POST("api/auth/register")
+    Call<Map<String, Object>> registerMother(
+            @Body MotherRegistrationRequest request
+    );
+
+
+    // ================== MIDWIFE ==================
 
     @GET("api/midwife/dashboard")
     Call<MidwifeDashboardResponse> getMidwifeDashboard(
             @Query("user_id") int userId
     );
 
-@POST("api/mothers/register")
-    Call<PregnantMother> registerMother(@Body MotherRegistrationRequest request);
+    @GET("api/midwife/patients")
+    Call<List<Map<String, Object>>> getAssignedPatients(
+            @Query("user_id") int userId
+    );
 
     @POST("api/midwife/visits")
     Call<ResponseBody> recordVisit(
             @Query("assignmentId") int assignmentId,
+            @Query("visitDate") String visitDate,
             @Query("observations") String observations,
             @Query("advice") String advice,
             @Query("pregnancyProgress") String pregnancyProgress
@@ -43,17 +124,28 @@ public interface ApiService {
             @Query("status") String status
     );
 
-    @GET("api/midwife/patients")
-    Call<List<Map<String, Object>>> getAssignedPatients(
-            @Query("user_id") int userId
-    );
+
+    // ================== MOTHER DASHBOARD ==================
 
     @GET("api/mothers/{id}/dashboard")
-    Call<Map<String, Object>> getMotherDashboard(@Path("id") int motherId);
+    Call<Map<String, Object>> getMotherDashboard(
+            @Path("id") int motherId
+    );
 
-    // ================== ER DIAGRAM: APPOINTMENTS & DOCTORS ==================
+    // UPDATE WATER INTAKE
+    @PUT("api/mothers/{pregnancyId}/water-intake")
+    Call<ResponseBody> updateWaterIntake(
+            @Path("pregnancyId") int pregnancyId,
+            @Query("amount") double amount
+    );
+
+
+    // ================== APPOINTMENTS ==================
+
     @GET("api/mothers/{id}/appointments")
-    Call<List<Appointment>> getAppointments(@Path("id") int motherId);
+    Call<List<Appointment>> getAppointments(
+            @Path("id") int motherId
+    );
 
     @POST("api/mothers/{id}/appointments")
     Call<ResponseBody> bookAppointment(
@@ -73,7 +165,7 @@ public interface ApiService {
             @Query("reason") String reason
     );
 
-    @retrofit2.http.DELETE("api/mothers/{id}/appointments/{apptId}")
+    @DELETE("api/mothers/{id}/appointments/{apptId}")
     Call<ResponseBody> deleteAppointment(
             @Path("id") int motherId,
             @Path("apptId") int apptId
@@ -82,9 +174,13 @@ public interface ApiService {
     @GET("api/mothers/doctors")
     Call<List<Doctor>> getDoctors();
 
-    // ================== ER DIAGRAM: HEALTH RECORDS ==================
+
+    // ================== HEALTH RECORDS ==================
+
     @GET("api/mothers/{pregnancyId}/health-records")
-    Call<List<HealthRecord>> getHealthRecords(@Path("pregnancyId") int pregnancyId);
+    Call<List<HealthRecord>> getHealthRecords(
+            @Path("pregnancyId") int pregnancyId
+    );
 
     @POST("api/mothers/{pregnancyId}/health-records")
     Call<ResponseBody> addHealthRecord(
@@ -92,7 +188,9 @@ public interface ApiService {
             @Body Map<String, Object> body
     );
 
-    // ================== ER DIAGRAM: VACCINATIONS ==================
+
+    // ================== VACCINATIONS ==================
+
     @GET("api/mothers/{id}/vaccinations")
     Call<List<Vaccination>> getVaccinations(@Path("id") int motherId);
 
@@ -102,9 +200,13 @@ public interface ApiService {
             @Body Map<String, Object> body
     );
 
-    // ================== ER DIAGRAM: BABY GROWTH ==================
+
+    // ================== BABY GROWTH ==================
+
     @GET("api/mothers/{pregnancyId}/baby-growth")
-    Call<List<BabyGrowth>> getBabyGrowth(@Path("pregnancyId") int pregnancyId);
+    Call<List<BabyGrowth>> getBabyGrowth(
+            @Path("pregnancyId") int pregnancyId
+    );
 
     @POST("api/mothers/{pregnancyId}/baby-growth")
     Call<ResponseBody> addBabyGrowth(
@@ -112,28 +214,95 @@ public interface ApiService {
             @Body Map<String, Object> body
     );
 
-    // ================== ER DIAGRAM: PRESCRIPTIONS & REMINDERS ==================
-    @GET("api/mothers/{id}/reminders")
-    Call<List<Map<String, Object>>> getReminders(@Path("id") int motherId);
 
-    @POST("api/mothers/{id}/reminders")
-    Call<ResponseBody> addReminder(
-            @Path("id") int motherId,
-            @Body Map<String, Object> body
+    // ================== REMINDERS ==================
+
+    // Get all reminders for a mother
+    @GET("api/reminders/mother/{motherId}")
+    Call<List<Reminder>> getMotherReminders(
+            @Path("motherId") int motherId
     );
 
-    @PUT("api/mothers/{id}/reminders/{reminderId}/status")
-    Call<ResponseBody> updateReminderStatus(
-            @Path("id") int motherId,
+    // Save a new reminder
+    @POST("api/reminders/save")
+    Call<Reminder> saveReminder(
+            @Body Reminder reminder
+    );
+
+    // Get reminders by type
+    @GET("api/reminders/mother/{motherId}/type/{type}")
+    Call<List<Reminder>> getRemindersByType(
+            @Path("motherId") int motherId,
+            @Path("type") String type
+    );
+
+    // Update reminder status
+    @PUT("api/reminders/status/{reminderId}")
+    Call<Reminder> updateReminderStatus(
             @Path("reminderId") int reminderId,
             @Query("status") String status
     );
 
-    // ================== ER DIAGRAM: MEDICAL REPORTS ==================
-    @GET("api/mothers/{id}/medical-reports")
-    Call<List<MedicalReport>> getMedicalReports(@Path("id") int motherId);
+    // Delete reminder
+    @DELETE("api/reminders/delete/{reminderId}")
+    Call<ResponseBody> deleteReminder(
+            @Path("reminderId") int reminderId
+    );
 
-    // ================== ER DIAGRAM: NOTIFICATIONS ==================
-    @GET("api/mothers/{id}/notifications")
-    Call<List<NotificationItem>> getNotifications(@Path("id") int motherId);
+
+
+    // ================== MEDICATIONS ==================
+
+    // Get doctor-prescribed medicines and their reminders
+    @GET("api/mothers/{motherId}/medications")
+    Call<List<Map<String, Object>>> getMedications(
+            @Path("motherId") int motherId
+    );
+
+    // Update medication reminder status
+    @PUT("api/mothers/{motherId}/medications/reminders/{reminderId}/status")
+    Call<ResponseBody> updateMedicationReminderStatus(
+            @Path("motherId") int motherId,
+            @Path("reminderId") int reminderId,
+            @Query("status") String status
+    );
+
+
+    // ================== MEDICAL REPORTS ==================
+
+    // Get medical reports uploaded by the doctor for a specific mother.
+    // IMPORTANT: motherId must be pregnant_mother.mother_id.
+
+    // ================== MEDICAL REPORTS ==================
+
+    @GET("api/medical-reports/mother/{motherId}")
+    Call<List<MedicalReport>> getMedicalReports(
+            @Path("motherId") int motherId
+    );
+
+
+    // ================== NOTIFICATIONS ==================
+
+    // Get notifications for a mother
+    @GET("api/notifications/{motherId}")
+    Call<List<NotificationItem>> getNotifications(
+            @Path("motherId") int motherId
+    );
+
+    // Save notification
+    @POST("api/notifications/save")
+    Call<NotificationItem> saveNotification(
+            @Query("motherId") int motherId,
+            @Query("title") String title,
+            @Query("message") String message,
+            @Query("type") String type
+    );
+
+    // Mark notification as read
+    @PUT("api/notifications/read/{notificationId}")
+    Call<NotificationItem> markNotificationAsRead(
+            @Path("notificationId") int notificationId
+    );
+
+
 }

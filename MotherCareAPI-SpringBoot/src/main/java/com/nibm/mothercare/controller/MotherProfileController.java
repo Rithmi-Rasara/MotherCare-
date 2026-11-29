@@ -5,6 +5,8 @@ import com.nibm.mothercare.service.MotherService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.http.HttpStatus;
+
 import java.util.List;
 import java.util.Map;
 
@@ -42,6 +44,39 @@ public class MotherProfileController {
             return ResponseEntity.ok(mother);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    // ===================== UPDATE WATER INTAKE =====================
+
+    @PutMapping("/{pregnancyId}/water-intake")
+    public ResponseEntity<?> updateWaterIntake(
+            @PathVariable int pregnancyId,
+            @RequestParam Double amount
+    ) {
+
+        try {
+
+            HealthRecord record =
+                    motherService.updateWaterIntake(
+                            pregnancyId,
+                            amount
+                    );
+
+            return ResponseEntity.ok(record);
+
+        } catch (IllegalArgumentException e) {
+
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", e.getMessage()));
+
+        } catch (Exception e) {
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of(
+                            "message",
+                            "Unable to update water intake"
+                    ));
         }
     }
 
@@ -101,6 +136,17 @@ public class MotherProfileController {
                 id,
                 body.get("startDate"),
                 body.get("dueDate")));
+    }
+
+    // ===================== DELIVERY INFORMATION =====================
+
+    @GetMapping("/{id}/delivery")
+    public ResponseEntity<Map<String, Object>> getDeliveryInfo(
+            @PathVariable int id) {
+
+        return ResponseEntity.ok(
+                motherService.getDeliveryInfo(id)
+        );
     }
 
     // ===================== HEALTH RECORDS =====================

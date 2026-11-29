@@ -26,44 +26,51 @@ public class Vaccination {
     @Column(name = "status")
     private String status;
 
+    public Vaccination() {
+    }
+
     public Integer getVaccinationId() {
         return vaccinationId;
+    }
+
+    public void setVaccinationId(Integer vaccinationId) {
+        this.vaccinationId = vaccinationId;
     }
 
     public Integer getMotherId() {
         return motherId;
     }
 
-    public String getVaccineName() {
-        return vaccineName;
-    }
-
-    public String getVaccinationDate() {
-        return vaccinationDate;
-    }
-
-    public String getNextDate() {
-        return nextDate;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
     public void setMotherId(Integer motherId) {
         this.motherId = motherId;
+    }
+
+    public String getVaccineName() {
+        return vaccineName;
     }
 
     public void setVaccineName(String vaccineName) {
         this.vaccineName = vaccineName;
     }
 
+    public String getVaccinationDate() {
+        return vaccinationDate;
+    }
+
     public void setVaccinationDate(String vaccinationDate) {
         this.vaccinationDate = vaccinationDate;
     }
 
+    public String getNextDate() {
+        return nextDate;
+    }
+
     public void setNextDate(String nextDate) {
         this.nextDate = nextDate;
+    }
+
+    public String getStatus() {
+        return status;
     }
 
     public void setStatus(String status) {

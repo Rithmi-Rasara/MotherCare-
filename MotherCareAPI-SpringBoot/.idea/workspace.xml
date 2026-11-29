@@ -5,31 +5,89 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="501d3077-693e-42ff-b5a9-8f838223b9af" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/config/FileStorageConfig.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/controller/FeedbackController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/controller/MedicalReportController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/controller/MedicationController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/controller/NotificationController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/controller/ReminderController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/dto/PregnantMotherDTO.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/AppointmentService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/FeedbackService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/MedicalReportService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/MedicationService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/NotificationService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/ReminderService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/MotherCareApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/MotherCareApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/controller/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/controller/AuthController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/controller/MidwifeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/controller/MidwifeController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/controller/MotherProfileController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/controller/MotherProfileController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/dto/LoginResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/dto/LoginResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/entity/HealthRecord.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/entity/HealthRecord.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/entity/MedicalReport.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/entity/MedicalReport.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/entity/Vaccination.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/entity/Vaccination.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/AppointmentRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/AppointmentRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/FeedbackRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/FeedbackRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/HealthRecordRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/HealthRecordRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/MedicalReportRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/MedicalReportRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/NotificationRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/NotificationRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/PregnancyRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/PregnancyRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/ReminderRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/ReminderRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/UserRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/repository/UserRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/AuthService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/AuthService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/MidwifePatientService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/MidwifePatientService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/MotherService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/MotherService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/nibm/mothercare/service/UserService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/controller/AuthController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/controller/AuthController.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/controller/MidwifeController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/controller/MidwifeController.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/controller/MotherProfileController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/controller/MotherProfileController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/dto/LoginResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/dto/LoginResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/entity/HealthRecord.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/entity/HealthRecord.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/entity/MedicalReport.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/entity/MedicalReport.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/entity/Vaccination.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/entity/Vaccination.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/AppointmentRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/AppointmentRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/FeedbackRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/FeedbackRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/HealthRecordRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/HealthRecordRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/MedicalReportRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/MedicalReportRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/NotificationRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/NotificationRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/ReminderRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/ReminderRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/UserRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/repository/UserRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/service/AuthService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/service/AuthService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/service/MidwifePatientService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/service/MidwifePatientService.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/service/MotherService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/service/MotherService.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/mothercare-api-1.0.0.jar" beforeDir="false" afterPath="$PROJECT_DIR$/target/mothercare-api-1.0.0.jar" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/mothercare-api-1.0.0.jar.original" beforeDir="false" afterPath="$PROJECT_DIR$/target/mothercare-api-1.0.0.jar.original" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/project-local-repo/com.nibm/mothercare-api/1.0.0/mothercare-api-1.0.0.jar" beforeDir="false" afterPath="$PROJECT_DIR$/target/project-local-repo/com.nibm/mothercare-api/1.0.0/mothercare-api-1.0.0.jar" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/service/UserService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/nibm/mothercare/service/UserService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/.idea/planningMode.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/.idea/planningMode.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/build.gradle.kts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/AndroidManifest.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/ApiService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/ApiService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/AppointmentsActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/AppointmentsActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/HealthRecord.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/HealthRecord.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/HealthRecordsActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/HealthRecordsActivity.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/LoginActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/LoginActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/LoginResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/LoginResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/MedicalReportsActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/MedicalReportsActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/MedicationActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/MedicationActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/MidwifeProfileActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/MidwifeProfileActivity.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/MotherDashboardActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/MotherDashboardActivity.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/PatientsListActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/PatientsListActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/MotherRegistrationActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/MotherRegistrationActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/NotificationItem.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/NotificationItem.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/NotificationsActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/NotificationsActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/PregnantMother.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/PregnantMother.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/RetrofitClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/RetrofitClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/circle_background.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/circle_background.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/midwife_action_background.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/midwife_action_background.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/midwife_stat_background.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/midwife_stat_background.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/pregnancy_card_background.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/pregnancy_card_background.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/quick_action_background.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/quick_action_background.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/white_card_background.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/drawable/white_card_background.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_login.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_login.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_patients_list.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_patients_list.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/values/themes.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/values/themes.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../mothercare_db (2).sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/ScheduleVisitActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/ScheduleVisitActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/Vaccination.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/Vaccination.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/VaccinationsActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/java/com/nibm/mothercare/VaccinationsActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_health_records.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_health_records.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_mother_dashboard.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_mother_dashboard.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_schedule_visit.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_schedule_visit.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_vaccinations.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/activity_vaccinations.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/dialog_add_medication.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/layout/dialog_add_vaccination.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/values/colors.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/values/colors.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/values/strings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../MotherCarePlus Mobile Application/MobileApplication/app/src/main/res/values/strings.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -68,6 +126,7 @@
     &quot;git-widget-placeholder&quot;: &quot;mobile-application&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/wamp64/www/MotherCarePlus/MotherCareAPI-SpringBoot&quot;,
+    &quot;onboarding.tips.debug.path&quot;: &quot;C:/wamp64/www/MotherCarePlus/MotherCareAPI-SpringBoot/uploads/src/Main.java&quot;,
     &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
     &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
     &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;
@@ -108,12 +167,17 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/main/java/com/nibm/mothercare/dto/LoginResponse.java</url>
-          <line>17</line>
+          <line>14</line>
           <properties class="com.nibm.mothercare.dto.LoginResponse" method="&lt;init&gt;">
             <option name="EMULATED" value="true" />
             <option name="WATCH_EXIT" value="false" />
           </properties>
           <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/uploads/src/Main.java</url>
+          <line>11</line>
+          <option name="timeStamp" value="2" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

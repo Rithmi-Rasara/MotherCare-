@@ -1,10 +1,17 @@
 package com.nibm.mothercare;
 
-import android.app.AlertDialog;
+import android.Manifest;
+import android.app.AlarmManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -12,197 +19,699 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
-import androidx.cardview.widget.CardView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import okhttp3.ResponseBody;
 
 public class MedicationActivity extends AppCompatActivity {
 
     private ImageView btnBack;
     private ImageView btnAddMedication;
     private LinearLayout medicationContainer;
+
     private int motherId;
+
+    private static final int NOTIFICATION_PERMISSION_CODE = 101;
+
+    private static final String CHANNEL_ID =
+            "mothercare_medicine_channel";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_medication);
 
         if (getSupportActionBar() != null) {
             getSupportActionBar().hide();
         }
 
-        motherId = getIntent().getIntExtra("user_id", 1);
+        // Get actual Mother ID
+        motherId = getIntent().getIntExtra(
+                "mother_id",
+                SessionManager.getMotherId()
+        );
+
+        Toast.makeText(
+                this,
+                "Mother ID: " + motherId,
+                Toast.LENGTH_LONG
+        ).show();
+
         btnBack = findViewById(R.id.btnBack);
         btnAddMedication = findViewById(R.id.btnAddMedication);
         medicationContainer = findViewById(R.id.medicationContainer);
 
         btnBack.setOnClickListener(v -> finish());
+
+        // Mother cannot create prescriptions
         if (btnAddMedication != null) {
-            btnAddMedication.setOnClickListener(v -> showAddMedicationDialog());
+            btnAddMedication.setVisibility(View.GONE);
         }
 
+        if (motherId <= 0) {
+            showMessage("Mother profile not found. Please login again.");
+            return;
+        }
+
+        // Create notification channel
+        createNotificationChannel();
+
+        // Request notification permission
+        requestNotificationPermission();
+
+        // Load medicines
         loadMedications();
     }
 
+
+    // =====================================================
+    // NOTIFICATION PERMISSION
+    // =====================================================
+
+    private void requestNotificationPermission() {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED) {
+
+                ActivityCompat.requestPermissions(
+                        this,
+                        new String[]{
+                                Manifest.permission.POST_NOTIFICATIONS
+                        },
+                        NOTIFICATION_PERMISSION_CODE
+                );
+            }
+        }
+    }
+
+
+    // =====================================================
+    // CREATE NOTIFICATION CHANNEL
+    // =====================================================
+
+    private void createNotificationChannel() {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
+            NotificationChannel channel =
+                    new NotificationChannel(
+                            CHANNEL_ID,
+                            "Medicine Reminders",
+                            NotificationManager.IMPORTANCE_HIGH
+                    );
+
+            channel.setDescription(
+                    "MotherCare medicine reminder notifications"
+            );
+
+            NotificationManager manager =
+                    getSystemService(NotificationManager.class);
+
+            if (manager != null) {
+                manager.createNotificationChannel(channel);
+            }
+        }
+    }
+
+
+    // =====================================================
+    // LOAD MEDICATIONS
+    // =====================================================
+
     private void loadMedications() {
+
         medicationContainer.removeAllViews();
-        RetrofitClient.getApiService().getReminders(motherId).enqueue(new Callback<List<Map<String, Object>>>() {
-            @Override
-            public void onResponse(Call<List<Map<String, Object>>> call, Response<List<Map<String, Object>>> response) {
-                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
-                    for (Map<String, Object> r : response.body()) {
-                        int remId = r.get("reminderId") != null ? ((Number) r.get("reminderId")).intValue() : 1;
-                        String time = r.get("reminderTime") != null ? (String) r.get("reminderTime") : "08:00 AM";
-                        String type = r.get("type") != null ? (String) r.get("type") : "Medication";
-                        String status = r.get("status") != null ? (String) r.get("status") : "PENDING";
-                        boolean isActive = !"COMPLETED".equalsIgnoreCase(status);
 
-                        PrescriptionItem item = new PrescriptionItem(remId, type, "1 Dose", "Daily Routine", "Prescribed Duration", time);
-                        item.setActive(isActive);
-                        addMedicationCard(item);
+        showMessage("Loading medications...");
+
+        RetrofitClient.getApiService()
+                .getMedications(motherId)
+                .enqueue(new Callback<List<Map<String, Object>>>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<List<Map<String, Object>>> call,
+                            Response<List<Map<String, Object>>> response) {
+
+                        medicationContainer.removeAllViews();
+
+                        if (response.isSuccessful()
+                                && response.body() != null) {
+
+                            List<Map<String, Object>> medications =
+                                    response.body();
+
+                            if (medications.isEmpty()) {
+
+                                showMessage(
+                                        "No doctor-prescribed medicines available yet."
+                                );
+
+                                return;
+                            }
+
+                            for (Map<String, Object> medication : medications) {
+
+                                addMedicationCard(medication);
+                            }
+
+                        } else {
+
+                            showMessage(
+                                    "Unable to load medications. Error: "
+                                            + response.code()
+                            );
+                        }
                     }
-                } else {
-                    addDefaultMedications();
-                }
-            }
 
-            @Override
-            public void onFailure(Call<List<Map<String, Object>>> call, Throwable t) {
-                addDefaultMedications();
-            }
-        });
-    }
+                    @Override
+                    public void onFailure(
+                            Call<List<Map<String, Object>>> call,
+                            Throwable t) {
 
-    private void addDefaultMedications() {
-        medicationContainer.removeAllViews();
-        // Sample default items – you can customise as needed
-        PrescriptionItem i1 = new PrescriptionItem(1, "Folic Acid & Iron Tablets", "1 Tablet (400 mcg)", "Once Daily", "Until delivery", "08:00 AM");
-        i1.setActive(true);
-        addMedicationCard(i1);
-        PrescriptionItem i2 = new PrescriptionItem(2, "Calcium Carbonate", "500 mg", "Twice Daily (Post Meal)", "30 Days", "01:00 PM & 08:00 PM");
-        i2.setActive(true);
-        addMedicationCard(i2);
-        PrescriptionItem i3 = new PrescriptionItem(3, "Vitamin C Chewable", "100 mg", "Once Daily", "Ongoing", "10:00 AM");
-        i3.setActive(true);
-        addMedicationCard(i3);
-        PrescriptionItem i4 = new PrescriptionItem(4, "Pregnancy Multivitamin", "1 Capsule", "Once Daily with breakfast", "Trimester 2 & 3", "09:00 AM");
-        i4.setActive(true);
-        addMedicationCard(i4);
-    }
+                        medicationContainer.removeAllViews();
 
-    private void showAddMedicationDialog() {
-        LayoutInflater inflater = LayoutInflater.from(this);
-        View dialogView = inflater.inflate(R.layout.dialog_add_medication, null);
-        EditText etName = dialogView.findViewById(R.id.etMedicationName);
-        EditText etDosage = dialogView.findViewById(R.id.etDosage);
-        EditText etTime = dialogView.findViewById(R.id.etTime);
-        EditText etStatus = dialogView.findViewById(R.id.etStatus);
-
-        new AlertDialog.Builder(this)
-                .setTitle("Add Medication")
-                .setView(dialogView)
-                .setPositiveButton("Save", (dialog, which) -> {
-                    String name = etName.getText().toString().trim();
-                    String dosage = etDosage.getText().toString().trim();
-                    String time = etTime.getText().toString().trim();
-                    String status = etStatus.getText().toString().trim();
-                    if (name.isEmpty()) {
-                        Toast.makeText(this, "Medication name required", Toast.LENGTH_SHORT).show();
-                        return;
+                        showMessage(
+                                "Connection error: " + t.getMessage()
+                        );
                     }
-                    addMedication(name, dosage, time, status);
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+                });
     }
 
-    private void addMedication(String name, String dosage, String time, String status) {
-        Map<String, Object> body = new HashMap<>();
-        body.put("type", name + (dosage.isEmpty() ? "" : " (" + dosage + ")"));
-        body.put("reminderTime", time.isEmpty() ? "08:00 AM" : time);
-        body.put("status", status.isEmpty() ? "PENDING" : status);
-        body.put("reminderDate", new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(new java.util.Date()));
 
-        RetrofitClient.getApiService().addReminder(motherId, body).enqueue(new Callback<ResponseBody>() {
-            @Override
-            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                if (response.isSuccessful()) {
-                    Toast.makeText(MedicationActivity.this, "Reminder saved", Toast.LENGTH_SHORT).show();
-                    loadMedications();
-                } else {
-                    Toast.makeText(MedicationActivity.this, "Failed to save", Toast.LENGTH_SHORT).show();
-                }
+    // =====================================================
+    // CREATE MEDICATION CARD
+    // =====================================================
+
+    private void addMedicationCard(
+            Map<String, Object> medication) {
+
+        View card = LayoutInflater.from(this)
+                .inflate(
+                        R.layout.item_medication_card,
+                        medicationContainer,
+                        false
+                );
+
+        TextView tvName =
+                card.findViewById(R.id.tvMedicineName);
+
+        TextView tvDosage =
+                card.findViewById(R.id.tvDosage);
+
+        TextView tvTiming =
+                card.findViewById(R.id.tvTiming);
+
+        SwitchCompat switchActive =
+                card.findViewById(R.id.switchActive);
+
+
+        // Read prescription details
+        String medicineName =
+                getValue(medication, "medicineName");
+
+        String dosage =
+                getValue(medication, "dosage");
+
+        String frequency =
+                getValue(medication, "frequency");
+
+        String duration =
+                getValue(medication, "duration");
+
+        String reminderDate =
+                getValue(medication, "reminderDate");
+
+        String reminderTime =
+                getValue(medication, "reminderTime");
+
+        String status =
+                getValue(medication, "status");
+
+        int reminderId =
+                getIntegerValue(medication, "reminderId");
+
+
+        // Medicine name
+        tvName.setText(
+                medicineName.isEmpty()
+                        ? "Medicine"
+                        : medicineName
+        );
+
+
+        // Dosage and frequency
+        String dosageText =
+                "💊 Dosage: "
+                        + (dosage.isEmpty()
+                        ? "Not specified"
+                        : dosage);
+
+        dosageText += " • Frequency: "
+                + (frequency.isEmpty()
+                ? "Not specified"
+                : frequency);
+
+        tvDosage.setText(dosageText);
+
+
+        // Reminder information
+        String timingText = "⏰ Reminder: ";
+
+        if (!reminderTime.isEmpty()) {
+
+            timingText += formatTime(reminderTime);
+
+        } else {
+
+            timingText += "Not scheduled";
+        }
+
+        if (!reminderDate.isEmpty()) {
+
+            timingText += " (" + reminderDate + ")";
+        }
+
+        timingText += "\nDuration: "
+                + (duration.isEmpty()
+                ? "Not specified"
+                : duration);
+
+        tvTiming.setText(timingText);
+
+
+        // Check reminder status
+        boolean hasReminder = reminderId > 0;
+
+        boolean isCompleted =
+                "COMPLETED".equalsIgnoreCase(status);
+
+
+        // Schedule or cancel alarm
+        if (hasReminder) {
+
+            if (isCompleted) {
+
+                cancelMedicineReminder(reminderId);
+
+            } else if ("PENDING".equalsIgnoreCase(status)) {
+
+                scheduleMedicineReminder(
+                        reminderId,
+                        medicineName,
+                        reminderDate,
+                        reminderTime
+                );
             }
+        }
 
-            @Override
-            public void onFailure(Call<ResponseBody> call, Throwable t) {
-                Toast.makeText(MedicationActivity.this, "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
 
-    private void addMedicationCard(PrescriptionItem item) {
-        CardView card = new CardView(this);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.setMargins(0, 0, 0, 24);
-        card.setLayoutParams(params);
-        card.setCardElevation(4);
-        card.setRadius(24);
-        card.setCardBackgroundColor(0xFFFFFFFF);
+        // Set switch state
+        switchActive.setOnCheckedChangeListener(null);
 
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(32, 28, 32, 28);
+        switchActive.setChecked(isCompleted);
 
-        // Header with name and switch
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.HORIZONTAL);
+        if (!hasReminder) {
 
-        TextView txtName = new TextView(this);
-        txtName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f));
-        txtName.setText(item.getMedicineName());
-        txtName.setTextColor(0xFF3D3045);
-        txtName.setTextSize(15);
-        txtName.setTypeface(null, android.graphics.Typeface.BOLD);
-        header.addView(txtName);
+            switchActive.setEnabled(false);
 
-        SwitchCompat switchCompat = new SwitchCompat(this);
-        switchCompat.setChecked(item.isActive());
-        switchCompat.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            item.setActive(isChecked);
-            Toast.makeText(MedicationActivity.this, isChecked ? "Reminder set for " + item.getReminderTime() : "Reminder disabled", Toast.LENGTH_SHORT).show();
-        });
-        header.addView(switchCompat);
-        layout.addView(header);
+        } else {
 
-        // Dosage & Frequency
-        TextView txtDosage = new TextView(this);
-        txtDosage.setText("💊 Dosage: " + item.getDosage() + " • " + item.getFrequency());
-        txtDosage.setTextColor(0xFF756A7D);
-        txtDosage.setTextSize(13);
-        txtDosage.setPadding(0, 10, 0, 0);
-        layout.addView(txtDosage);
+            switchActive.setEnabled(true);
 
-        // Reminder time
-        TextView txtTiming = new TextView(this);
-        txtTiming.setText("⏰ Reminder: " + item.getReminderTime() + " (Duration: " + item.getDuration() + ")");
-        txtTiming.setTextColor(0xFF985AB5);
-        txtTiming.setTextSize(12);
-        txtTiming.setTypeface(null, android.graphics.Typeface.BOLD);
-        txtTiming.setPadding(0, 6, 0, 0);
-        layout.addView(txtTiming);
+            switchActive.setOnCheckedChangeListener(
+                    (buttonView, isChecked) -> {
 
-        card.addView(layout);
+                        String newStatus =
+                                isChecked ? "COMPLETED" : "PENDING";
+
+                        updateReminderStatus(
+                                reminderId,
+                                newStatus,
+                                switchActive,
+                                !isChecked,
+                                medicineName,
+                                reminderDate,
+                                reminderTime
+                        );
+                    }
+            );
+        }
+
         medicationContainer.addView(card);
+    }
+
+
+    // =====================================================
+    // SCHEDULE MEDICINE REMINDER
+    // =====================================================
+
+    private void scheduleMedicineReminder(
+            int reminderId,
+            String medicineName,
+            String reminderDate,
+            String reminderTime) {
+
+        if (reminderId <= 0
+                || reminderDate == null
+                || reminderTime == null
+                || reminderDate.isEmpty()
+                || reminderTime.isEmpty()) {
+
+            return;
+        }
+
+        try {
+
+            String dateTime =
+                    reminderDate + " " + reminderTime;
+
+            SimpleDateFormat format =
+                    new SimpleDateFormat(
+                            "yyyy-MM-dd HH:mm:ss",
+                            Locale.getDefault()
+                    );
+
+            format.setLenient(false);
+
+            Date date;
+
+            try {
+
+                date = format.parse(dateTime);
+
+            } catch (ParseException firstError) {
+
+                // Support HH:mm format also
+                format = new SimpleDateFormat(
+                        "yyyy-MM-dd HH:mm",
+                        Locale.getDefault()
+                );
+
+                format.setLenient(false);
+
+                date = format.parse(dateTime);
+            }
+
+            if (date == null) {
+                return;
+            }
+
+            long triggerTime = date.getTime();
+
+            // Do not schedule past reminders
+            if (triggerTime <= System.currentTimeMillis()) {
+
+                android.util.Log.d(
+                        "MedicineReminder",
+                        "Reminder time is in the past: " + dateTime
+                );
+
+                return;
+            }
+
+            AlarmManager alarmManager =
+                    (AlarmManager) getSystemService(
+                            Context.ALARM_SERVICE
+                    );
+
+            if (alarmManager == null) {
+                return;
+            }
+
+            Intent intent = new Intent(
+                    this,
+                    MedicineReminderReceiver.class
+            );
+
+            intent.putExtra(
+                    "reminder_id",
+                    reminderId
+            );
+
+            intent.putExtra(
+                    "medicine_name",
+                    medicineName
+            );
+
+            PendingIntent pendingIntent =
+                    PendingIntent.getBroadcast(
+                            this,
+                            reminderId,
+                            intent,
+                            PendingIntent.FLAG_UPDATE_CURRENT
+                                    | PendingIntent.FLAG_IMMUTABLE
+                    );
+
+            alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerTime,
+                    pendingIntent
+            );
+
+            android.util.Log.d(
+                    "MedicineReminder",
+                    "Reminder scheduled: " + dateTime
+            );
+
+        } catch (Exception e) {
+
+            android.util.Log.e(
+                    "MedicineReminder",
+                    "Failed to schedule reminder",
+                    e
+            );
+        }
+    }
+
+
+    // =====================================================
+    // CANCEL MEDICINE REMINDER
+    // =====================================================
+
+    private void cancelMedicineReminder(int reminderId) {
+
+        if (reminderId <= 0) {
+            return;
+        }
+
+        AlarmManager alarmManager =
+                (AlarmManager) getSystemService(
+                        Context.ALARM_SERVICE
+                );
+
+        Intent intent = new Intent(
+                this,
+                MedicineReminderReceiver.class
+        );
+
+        PendingIntent pendingIntent =
+                PendingIntent.getBroadcast(
+                        this,
+                        reminderId,
+                        intent,
+                        PendingIntent.FLAG_NO_CREATE
+                                | PendingIntent.FLAG_IMMUTABLE
+                );
+
+        if (pendingIntent != null) {
+
+            if (alarmManager != null) {
+
+                alarmManager.cancel(pendingIntent);
+            }
+
+            pendingIntent.cancel();
+        }
+    }
+
+
+    // =====================================================
+    // UPDATE REMINDER STATUS
+    // =====================================================
+
+    private void updateReminderStatus(
+            int reminderId,
+            String status,
+            SwitchCompat switchActive,
+            boolean previousState,
+            String medicineName,
+            String reminderDate,
+            String reminderTime) {
+
+        switchActive.setEnabled(false);
+
+        RetrofitClient.getApiService()
+                .updateMedicationReminderStatus(
+                        motherId,
+                        reminderId,
+                        status
+                )
+                .enqueue(new Callback<ResponseBody>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<ResponseBody> call,
+                            Response<ResponseBody> response) {
+
+                        switchActive.setEnabled(true);
+
+                        if (response.isSuccessful()) {
+
+                            if ("COMPLETED".equalsIgnoreCase(status)) {
+
+                                cancelMedicineReminder(reminderId);
+
+                            } else {
+
+                                scheduleMedicineReminder(
+                                        reminderId,
+                                        medicineName,
+                                        reminderDate,
+                                        reminderTime
+                                );
+                            }
+
+                            Toast.makeText(
+                                    MedicationActivity.this,
+                                    status.equals("COMPLETED")
+                                            ? "Medicine reminder completed"
+                                            : "Reminder marked as pending",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                            // Reload updated data
+                            loadMedications();
+
+                        } else {
+
+                            switchActive.setOnCheckedChangeListener(null);
+
+                            switchActive.setChecked(previousState);
+
+                            Toast.makeText(
+                                    MedicationActivity.this,
+                                    "Failed to update reminder. Error: "
+                                            + response.code(),
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            Call<ResponseBody> call,
+                            Throwable t) {
+
+                        switchActive.setEnabled(true);
+
+                        switchActive.setOnCheckedChangeListener(null);
+
+                        switchActive.setChecked(previousState);
+
+                        Toast.makeText(
+                                MedicationActivity.this,
+                                "Connection error: " + t.getMessage(),
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                });
+    }
+
+
+    // =====================================================
+    // HELPER METHODS
+    // =====================================================
+
+    private String getValue(
+            Map<String, Object> data,
+            String key) {
+
+        Object value = data.get(key);
+
+        return value != null
+                ? String.valueOf(value)
+                : "";
+    }
+
+
+    private int getIntegerValue(
+            Map<String, Object> data,
+            String key) {
+
+        Object value = data.get(key);
+
+        if (value instanceof Number) {
+
+            return ((Number) value).intValue();
+        }
+
+        if (value != null) {
+
+            try {
+
+                return Integer.parseInt(
+                        String.valueOf(value)
+                );
+
+            } catch (NumberFormatException e) {
+
+                return 0;
+            }
+        }
+
+        return 0;
+    }
+
+
+    private String formatTime(String time) {
+
+        if (time == null || time.isEmpty()) {
+
+            return "Not scheduled";
+        }
+
+        if (time.length() >= 5) {
+
+            return time.substring(0, 5);
+        }
+
+        return time;
+    }
+
+
+    private void showMessage(String message) {
+
+        TextView textView = new TextView(this);
+
+        textView.setText(message);
+
+        textView.setTextSize(15);
+
+        textView.setPadding(20, 30, 20, 30);
+
+        textView.setTextColor(
+                android.graphics.Color.parseColor("#756A7D")
+        );
+
+        medicationContainer.removeAllViews();
+
+        medicationContainer.addView(textView);
     }
 }

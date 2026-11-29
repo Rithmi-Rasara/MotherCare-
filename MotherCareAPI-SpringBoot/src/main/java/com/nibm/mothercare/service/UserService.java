@@ -4,6 +4,12 @@ import com.nibm.mothercare.entity.User;
 import com.nibm.mothercare.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.nibm.mothercare.entity.Pregnancy;
+import com.nibm.mothercare.dto.PregnantMotherDTO;
+import com.nibm.mothercare.repository.PregnancyRepository;
+import java.util.ArrayList;
+import java.util.List;
+
 
 import java.util.Optional;
 
@@ -16,10 +22,15 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PregnancyRepository pregnancyRepository;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository,
+                       PasswordEncoder passwordEncoder,
+                       PregnancyRepository pregnancyRepository) {
+
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.pregnancyRepository = pregnancyRepository;
     }
 
     public Optional<User> getUserById(int userId) {
@@ -65,5 +76,31 @@ public class UserService {
         u.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(u);
         return true;
+    }
+
+    public List<PregnantMotherDTO> getPregnantMothers() {
+
+        List<User> mothers = userRepository.findByRoleIgnoreCase("MOTHER");
+
+        List<PregnantMotherDTO> result = new ArrayList<>();
+
+        for (User mother : mothers) {
+
+            Pregnancy pregnancy = pregnancyRepository
+                    .findFirstByMotherIdOrderByPregnancyIdDesc(mother.getUserId())
+                    .orElse(null);
+
+            if (pregnancy != null) {
+                result.add(new PregnantMotherDTO(
+                        mother.getUserId(),
+                        pregnancy.getPregnancyId(),
+                        mother.getName(),
+                        pregnancy.getCurrentWeek(),
+                        pregnancy.getStatus()
+                ));
+            }
+        }
+
+        return result;
     }
 }

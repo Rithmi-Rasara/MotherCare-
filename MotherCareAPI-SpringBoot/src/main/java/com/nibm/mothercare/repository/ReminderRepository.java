@@ -8,6 +8,18 @@ import java.util.List;
 
 @Repository
 public interface ReminderRepository extends JpaRepository<Reminder, Integer> {
-    List<Reminder> findByMotherIdOrderByReminderDateAscReminderTimeAsc(Integer motherId);
-    List<Reminder> findByMotherIdAndTypeOrderByReminderDateAscReminderTimeAsc(Integer motherId, String type);
+
+    List<Reminder> findByMotherIdOrderByReminderDateAscReminderTimeAsc(
+            Integer motherId
+    );
+
+    List<Reminder> findByMotherIdAndTypeOrderByReminderDateAscReminderTimeAsc(
+            Integer motherId,
+            String type
+    );
+
+    List<Reminder> findByMotherIdAndPrescriptionIdOrderByReminderDateAscReminderTimeAsc(
+            Integer motherId,
+            Integer prescriptionId
+    );
 }

@@ -1,19 +1,36 @@
 package com.nibm.mothercare;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.Map;
+
+import okhttp3.ResponseBody;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+import android.content.Intent;
+import android.widget.LinearLayout;
+
 public class MotherDashboardActivity extends AppCompatActivity {
 
-    private RelativeLayout topHeader;
+    private int userId;
+    private int motherId;
+    private int pregnancyId = -1;
+
+    // Pregnancy
     private TextView txtMotherName;
     private TextView txtTrimester;
     private TextView txtWeeks;
@@ -21,15 +38,18 @@ public class MotherDashboardActivity extends AppCompatActivity {
     private TextView txtDueDate;
     private ProgressBar pregnancyProgress;
 
-    // Trackers
+    // Water
     private LinearLayout btnWaterIntake;
     private TextView txtWaterIntake;
-    private double currentWaterLiters = 1.8;
 
+    private double currentWaterLiters = 0.0;
+    private boolean waterUpdating = false;
+
+    // Kick Counter
     private LinearLayout btnKickCounter;
     private TextView txtKickCount;
-    private int kickCount = 12;
 
+    // Health
     private LinearLayout bloodPressureCard;
     private TextView txtBloodPressure;
 
@@ -39,26 +59,33 @@ public class MotherDashboardActivity extends AppCompatActivity {
     private LinearLayout btnBloodSugar;
     private TextView txtBloodSugar;
 
-    // Appointment Card
+    // Appointment
     private LinearLayout appointmentCard;
-    private TextView txtDoctorName;
-    private TextView txtAppointmentDate;
 
-    // Quick Access Services
+    // Services
     private LinearLayout btnMedication;
     private LinearLayout btnVaccination;
     private LinearLayout btnReports;
-    private LinearLayout btnDoctorChat;
-    private LinearLayout btnContractionTimer;
-    private LinearLayout btnNearbyHospitals;
+    private LinearLayout btnFeedback;
+    private LinearLayout btnDeliveryInfo;
     private LinearLayout btnEmergency;
 
-    // Top Header & Bottom Nav
+    // Nutrition and Exercise
+    private LinearLayout nutritionGuide;
+    private LinearLayout exerciseGuide;
+
+    // Header
     private ImageButton btnNotification;
+
+    // Navigation
     private LinearLayout navHome;
     private LinearLayout navAppointments;
     private LinearLayout navHealth;
     private LinearLayout navProfile;
+
+    private LinearLayout btnNearbyHospitals;
+
+    private LinearLayout btnReminders;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,11 +97,73 @@ public class MotherDashboardActivity extends AppCompatActivity {
             getSupportActionBar().hide();
         }
 
-        topHeader = findViewById(R.id.topHeader);
+        LinearLayout btnNearbyHospitals =
+                findViewById(R.id.btnNearbyHospitals);
 
-        // -----------------------------
-        // Find Views
-        // -----------------------------
+        if (btnNearbyHospitals != null) {
+
+            btnNearbyHospitals.setOnClickListener(v -> {
+
+                Intent intent = new Intent(
+                        MotherDashboardActivity.this,
+                        HospitalListActivity.class
+                );
+
+                intent.putExtra("mother_id", motherId);
+
+                startActivity(intent);
+            });
+        }
+
+        // Get IDs
+        userId = getIntent().getIntExtra(
+                "user_id",
+                SessionManager.getUserId()
+        );
+
+        motherId = getIntent().getIntExtra(
+                "mother_id",
+                SessionManager.getMotherId()
+        );
+
+        initializeViews();
+
+        // Initial placeholders
+        txtMotherName.setText("Mother");
+        txtTrimester.setText("Pregnancy details unavailable");
+        txtWeeks.setText("Week not available");
+        txtBabySize.setText("Baby size: Not available");
+        txtDueDate.setText("Due date: Not available");
+
+        txtWeight.setText("-- kg");
+        txtBloodPressure.setText("--");
+        txtBloodSugar.setText("-- mg/dL");
+
+        currentWaterLiters = 0.0;
+        updateWaterText();
+
+        // Check Mother ID
+        if (motherId <= 0) {
+
+            Toast.makeText(
+                    this,
+                    "Mother ID not found. Please login again.",
+                    Toast.LENGTH_LONG
+            ).show();
+        }
+
+        setupTrackerListeners();
+        setupServiceListeners();
+        setupNavigationListeners();
+    }
+
+
+    // -----------------------------------------
+    // INITIALIZE VIEWS
+    // -----------------------------------------
+
+    private void initializeViews() {
+
         txtMotherName = findViewById(R.id.txtMotherName);
         txtTrimester = findViewById(R.id.txtTrimester);
         txtWeeks = findViewById(R.id.txtWeeks);
@@ -82,12 +171,15 @@ public class MotherDashboardActivity extends AppCompatActivity {
         txtDueDate = findViewById(R.id.txtDueDate);
         pregnancyProgress = findViewById(R.id.pregnancyProgress);
 
+        // Water
         btnWaterIntake = findViewById(R.id.btnWaterIntake);
         txtWaterIntake = findViewById(R.id.txtWaterIntake);
 
+        // Kick Counter
         btnKickCounter = findViewById(R.id.btnKickCounter);
         txtKickCount = findViewById(R.id.txtKickCount);
 
+        // Health
         bloodPressureCard = findViewById(R.id.bloodPressureCard);
         txtBloodPressure = findViewById(R.id.txtBloodPressure);
 
@@ -97,214 +189,672 @@ public class MotherDashboardActivity extends AppCompatActivity {
         btnBloodSugar = findViewById(R.id.btnBloodSugar);
         txtBloodSugar = findViewById(R.id.txtBloodSugar);
 
+        // Appointment
         appointmentCard = findViewById(R.id.appointmentCard);
-        txtDoctorName = findViewById(R.id.txtDoctorName);
-        txtAppointmentDate = findViewById(R.id.txtAppointmentDate);
 
+        // Services
         btnMedication = findViewById(R.id.btnMedication);
         btnVaccination = findViewById(R.id.btnVaccination);
         btnReports = findViewById(R.id.btnReports);
-        btnDoctorChat = findViewById(R.id.btnDoctorChat);
-        btnContractionTimer = findViewById(R.id.btnContractionTimer);
-        btnNearbyHospitals = findViewById(R.id.btnNearbyHospitals);
+
+        btnFeedback = findViewById(R.id.btnFeedback);
+        btnDeliveryInfo = findViewById(R.id.btnDeliveryInfo);
         btnEmergency = findViewById(R.id.btnEmergency);
 
+        // Nutrition and Exercise
+        nutritionGuide = findViewById(R.id.btnNutritionGuide);
+        exerciseGuide = findViewById(R.id.btnExerciseGuide);
+
+        // Header
         btnNotification = findViewById(R.id.btnNotification);
+
+        // Bottom Navigation
         navHome = findViewById(R.id.navHome);
         navAppointments = findViewById(R.id.navAppointments);
         navHealth = findViewById(R.id.navHealth);
         navProfile = findViewById(R.id.navProfile);
 
-        // -----------------------------
-        // Get Intent Data
-        // -----------------------------
-        int userId = getIntent().getIntExtra("user_id", 1);
-        String motherName = getIntent().getStringExtra("name");
-        if (motherName == null || motherName.trim().isEmpty()) {
-            motherName = "Mother";
+        btnNearbyHospitals = findViewById(R.id.btnNearbyHospitals);
+
+        btnReminders = findViewById(R.id.btnReminders);
+    }
+
+
+    // -----------------------------------------
+    // DASHBOARD API
+    // -----------------------------------------
+
+    private void fetchMotherDashboard(int id) {
+
+        RetrofitClient.getApiService()
+                .getMotherDashboard(id)
+                .enqueue(new Callback<Map<String, Object>>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<Map<String, Object>> call,
+                            Response<Map<String, Object>> response
+                    ) {
+
+                        if (!response.isSuccessful() || response.body() == null) {
+
+                            Toast.makeText(
+                                    MotherDashboardActivity.this,
+                                    "Unable to load dashboard.",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                            return;
+                        }
+
+                        Map<String, Object> body = response.body();
+
+                        Object success = body.get("success");
+
+                        if (success instanceof Boolean
+                                && !((Boolean) success)) {
+
+                            Toast.makeText(
+                                    MotherDashboardActivity.this,
+                                    "Mother details not found.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+
+                            return;
+                        }
+
+                        // Mother Name
+                        String name = getStringValue(body, "name");
+
+                        if (name != null && !name.trim().isEmpty()) {
+                            txtMotherName.setText(name);
+                        }
+
+                        // Pregnancy ID
+                        Object pregnancyObject = body.get("pregnancyId");
+
+                        if (pregnancyObject instanceof Number) {
+                            pregnancyId = ((Number) pregnancyObject).intValue();
+                        }
+
+                        // Pregnancy Week
+                        Object weekObject = body.get("currentWeek");
+
+                        if (weekObject instanceof Number) {
+
+                            int weeks = ((Number) weekObject).intValue();
+
+                            txtWeeks.setText(weeks + " Weeks");
+
+                            pregnancyProgress.setMax(40);
+                            pregnancyProgress.setProgress(
+                                    Math.min(Math.max(weeks, 0), 40)
+                            );
+                        }
+
+                        // Trimester
+                        String trimester = getStringValue(body, "trimester");
+
+                        if (trimester != null) {
+                            txtTrimester.setText(trimester);
+                        }
+
+                        // Due Date
+                        String dueDate = getStringValue(body, "dueDate");
+
+                        if (dueDate != null) {
+                            txtDueDate.setText(
+                                    "Due: " + formatDate(dueDate)
+                            );
+                        }
+
+                        // Weight
+                        Object weight = body.get("latestWeight");
+
+                        if (weight instanceof Number) {
+
+                            txtWeight.setText(
+                                    String.format(
+                                            Locale.getDefault(),
+                                            "%.1f kg",
+                                            ((Number) weight).doubleValue()
+                                    )
+                            );
+                        }
+
+                        // Blood Pressure
+                        String bloodPressure =
+                                getStringValue(body, "latestBloodPressure");
+
+                        if (bloodPressure != null) {
+                            txtBloodPressure.setText(bloodPressure);
+                        }
+
+                        // Blood Sugar
+                        Object bloodSugar = body.get("latestBloodSugar");
+
+                        if (bloodSugar instanceof Number) {
+
+                            txtBloodSugar.setText(
+                                    String.format(
+                                            Locale.getDefault(),
+                                            "%.1f mg/dL",
+                                            ((Number) bloodSugar).doubleValue()
+                                    )
+                            );
+                        }
+
+                        // Baby Growth
+                        Object babyLength = body.get("babyLength");
+
+                        if (babyLength instanceof Number) {
+
+                            txtBabySize.setText(
+                                    String.format(
+                                            Locale.getDefault(),
+                                            "Baby length: %.1f cm",
+                                            ((Number) babyLength).doubleValue()
+                                    )
+                            );
+
+                        } else {
+                            txtBabySize.setText("Baby growth data unavailable");
+                        }
+
+                        // Water Intake
+                        Object water = body.get("latestWaterIntake");
+
+                        if (water instanceof Number) {
+                            currentWaterLiters =
+                                    ((Number) water).doubleValue();
+                        } else {
+                            currentWaterLiters = 0.0;
+                        }
+
+                        updateWaterText();
+                    }
+
+                    @Override
+                    public void onFailure(
+                            Call<Map<String, Object>> call,
+                            Throwable t
+                    ) {
+
+                        Toast.makeText(
+                                MotherDashboardActivity.this,
+                                "Dashboard connection failed: " + t.getMessage(),
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                });
+    }
+
+
+    // -----------------------------------------
+    // WATER INTAKE
+    // -----------------------------------------
+
+    private void updateWaterText() {
+
+        txtWaterIntake.setText(
+                String.format(
+                        Locale.getDefault(),
+                        "%.2fL / 2.5L",
+                        currentWaterLiters
+                )
+        );
+    }
+
+
+    private void addWaterIntake() {
+
+        if (waterUpdating) {
+            return;
         }
-        txtMotherName.setText(motherName);
 
-        // Set dynamic pregnancy values defaults
-        txtTrimester.setText("2nd Trimester • Normal Progress");
-        txtWeeks.setText("28 Weeks");
-        txtBabySize.setText("Baby Size: ~1.1 kg • Length ~37.6 cm (Eggplant 🍆)");
-        txtDueDate.setText("Due: 20 Dec 2026");
-        pregnancyProgress.setProgress(28);
+        if (pregnancyId <= 0) {
 
-        // Fetch real data from Spring Boot API
-        fetchMotherDashboard(userId);
+            Toast.makeText(
+                    this,
+                    "Pregnancy record not found.",
+                    Toast.LENGTH_SHORT
+            ).show();
 
-        // -----------------------------
-        // Interactive Trackers
-        // -----------------------------
-        btnWaterIntake.setOnClickListener(v -> {
-            currentWaterLiters += 0.25;
-            if (currentWaterLiters > 3.5) {
-                currentWaterLiters = 0.25;
+            return;
+        }
+
+        double newAmount = currentWaterLiters + 0.25;
+
+        if (newAmount > 3.5) {
+
+            Toast.makeText(
+                    this,
+                    "Daily water tracker limit reached.",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        waterUpdating = true;
+        btnWaterIntake.setEnabled(false);
+
+        RetrofitClient.getApiService()
+                .updateWaterIntake(pregnancyId, newAmount)
+                .enqueue(new Callback<ResponseBody>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<ResponseBody> call,
+                            Response<ResponseBody> response
+                    ) {
+
+                        waterUpdating = false;
+                        btnWaterIntake.setEnabled(true);
+
+                        if (response.isSuccessful()) {
+
+                            currentWaterLiters = newAmount;
+
+                            updateWaterText();
+
+                            Toast.makeText(
+                                    MotherDashboardActivity.this,
+                                    "250ml water saved successfully.",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                        } else {
+
+                            Toast.makeText(
+                                    MotherDashboardActivity.this,
+                                    "Water intake could not be saved.",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            Call<ResponseBody> call,
+                            Throwable t
+                    ) {
+
+                        waterUpdating = false;
+                        btnWaterIntake.setEnabled(true);
+
+                        Toast.makeText(
+                                MotherDashboardActivity.this,
+                                "Connection error. Water not saved.",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                });
+    }
+
+
+    // -----------------------------------------
+    // HELPER METHODS
+    // -----------------------------------------
+
+    private String getStringValue(
+            Map<String, Object> data,
+            String key
+    ) {
+
+        Object value = data.get(key);
+
+        if (value == null) {
+            return null;
+        }
+
+        String result = String.valueOf(value);
+
+        if (result.trim().isEmpty()
+                || result.equalsIgnoreCase("null")) {
+            return null;
+        }
+
+        return result;
+    }
+
+
+    private String formatDate(String date) {
+
+        try {
+
+            SimpleDateFormat input =
+                    new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+
+            SimpleDateFormat output =
+                    new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
+
+            Date parsed = input.parse(date);
+
+            if (parsed != null) {
+                return output.format(parsed);
             }
-            txtWaterIntake.setText(String.format("%.1fL / 2.5L", currentWaterLiters));
-            Toast.makeText(MotherDashboardActivity.this, "Logged +250ml Water 💧 (" + String.format("%.2fL", currentWaterLiters) + ")", Toast.LENGTH_SHORT).show();
-        });
 
+        } catch (Exception ignored) {
+        }
+
+        return date;
+    }
+
+
+    // -----------------------------------------
+    // TRACKER LISTENERS
+    // -----------------------------------------
+
+    private void setupTrackerListeners() {
+
+        // Water
+        btnWaterIntake.setOnClickListener(v -> addWaterIntake());
+
+        // Kick Counter
         btnKickCounter.setOnClickListener(v -> {
-            kickCount++;
-            txtKickCount.setText(kickCount + " Kicks");
-            Toast.makeText(MotherDashboardActivity.this, "Baby Kick Logged! 👶 Total: " + kickCount, Toast.LENGTH_SHORT).show();
+
+            Intent intent = new Intent(
+                    this,
+                    KickCounterActivity.class
+            );
+
+            intent.putExtra("user_id", userId);
+
+            startActivity(intent);
         });
 
+        // Blood Pressure
         bloodPressureCard.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, HealthRecordsActivity.class);
+
+            Intent intent = new Intent(
+                    this,
+                    HealthRecordsActivity.class
+            );
+
             intent.putExtra("user_id", userId);
+            intent.putExtra("mother_id", motherId);
+            intent.putExtra("pregnancy_id", pregnancyId);
+
             startActivity(intent);
         });
 
+        // Weight
         weightCard.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, HealthRecordsActivity.class);
+
+            Intent intent = new Intent(
+                    this,
+                    HealthRecordsActivity.class
+            );
+
             intent.putExtra("user_id", userId);
+            intent.putExtra("mother_id", motherId);
+            intent.putExtra("pregnancy_id", pregnancyId);
+
             startActivity(intent);
         });
 
+        // Blood Sugar
         btnBloodSugar.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, HealthRecordsActivity.class);
+
+            Intent intent = new Intent(
+                    this,
+                    HealthRecordsActivity.class
+            );
+
             intent.putExtra("user_id", userId);
+            intent.putExtra("mother_id", motherId);
+            intent.putExtra("pregnancy_id", pregnancyId);
+
             startActivity(intent);
         });
 
-        // ER Diagram: APPOINTMENTS
+        // Appointment
         appointmentCard.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, AppointmentsActivity.class);
+
+            Intent intent = new Intent(
+                    this,
+                    AppointmentsActivity.class
+            );
+
             intent.putExtra("user_id", userId);
+            intent.putExtra("mother_id", motherId);
+
             startActivity(intent);
         });
 
-        // -----------------------------
-        // Services Actions (ER Diagram Connected)
-        // -----------------------------
-        btnMedication.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, MedicationActivity.class);
-            intent.putExtra("user_id", userId);
+        btnReminders.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    MotherDashboardActivity.this,
+                    ReminderActivity.class
+            );
+
+            intent.putExtra("mother_id", motherId);
+
             startActivity(intent);
         });
 
+        // Baby Growth
+        txtWeeks.setOnClickListener(v -> openBabyGrowth());
+        txtBabySize.setOnClickListener(v -> openBabyGrowth());
+    }
+
+
+    // -----------------------------------------
+    // BABY GROWTH
+    // -----------------------------------------
+
+    private void openBabyGrowth() {
+
+        if (pregnancyId <= 0) {
+
+            Toast.makeText(
+                    this,
+                    "Pregnancy record not found.",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        Intent intent = new Intent(
+                this,
+                BabyGrowthActivity.class
+        );
+
+        intent.putExtra("pregnancy_id", pregnancyId);
+        intent.putExtra("user_id", userId);
+        intent.putExtra("mother_id", motherId);
+
+        startActivity(intent);
+    }
+
+
+    // -----------------------------------------
+    // SERVICE LISTENERS
+    // -----------------------------------------
+
+    private void setupServiceListeners() {
+
+        // Medication
+        btnMedication.setOnClickListener(v ->
+                openActivity(MedicationActivity.class));
+
+        // Vaccination
         btnVaccination.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, VaccinationsActivity.class);
-            intent.putExtra("user_id", userId);
+
+            Intent intent = new Intent(
+                    MotherDashboardActivity.this,
+                    VaccinationsActivity.class
+            );
+
+            intent.putExtra("mother_id", motherId);
+
             startActivity(intent);
         });
 
-        btnReports.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, MedicalReportsActivity.class);
-            intent.putExtra("user_id", userId);
+        //Near by hospitals
+
+        btnNearbyHospitals.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    MotherDashboardActivity.this,
+                    HospitalListActivity.class
+            );
             startActivity(intent);
         });
 
-        // Baby Growth on Pregnancy Card
-        txtWeeks.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, BabyGrowthActivity.class);
-            intent.putExtra("pregnancy_id", 1);
+        // Reports
+        btnReports.setOnClickListener(v ->
+                openActivity(MedicalReportsActivity.class));
+
+        // Nutrition Guide
+        nutritionGuide.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    this,
+                    PregnancyGuideActivity.class
+            );
+
+            intent.putExtra("guide_type", "nutrition");
+
             startActivity(intent);
         });
-        txtBabySize.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, BabyGrowthActivity.class);
-            intent.putExtra("pregnancy_id", 1);
+
+        // Exercise Guide
+        exerciseGuide.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    this,
+                    PregnancyGuideActivity.class
+            );
+
+            intent.putExtra("guide_type", "exercise");
+
             startActivity(intent);
         });
 
-        btnDoctorChat.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "💬 Connect with assigned MOH Doctor / Midwife (011-2696969)", Toast.LENGTH_SHORT).show()
-        );
+        // Feedback
+        btnFeedback.setOnClickListener(v ->
+                openActivity(FeedbackActivity.class));
 
-        btnContractionTimer.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "⏱️ Contraction Timer: Interval counter active for labor monitoring", Toast.LENGTH_SHORT).show()
-        );
+        // Delivery Info
+        btnDeliveryInfo.setOnClickListener(v ->
+                openActivity(DeliveryInfoActivity.class));
 
-        btnNearbyHospitals.setOnClickListener(v ->
-                Toast.makeText(MotherDashboardActivity.this, "🏥 Nearby: Colombo MOH Maternity Clinic & National Hospital", Toast.LENGTH_LONG).show()
-        );
-
+        // Emergency
         btnEmergency.setOnClickListener(v -> {
+
             try {
-                android.content.Intent dialIntent = new android.content.Intent(android.content.Intent.ACTION_DIAL);
-                dialIntent.setData(android.net.Uri.parse("tel:1990"));
+
+                Intent dialIntent = new Intent(
+                        Intent.ACTION_DIAL,
+                        Uri.parse("tel:1990")
+                );
+
                 startActivity(dialIntent);
+
             } catch (Exception e) {
-                Toast.makeText(MotherDashboardActivity.this, "🚨 EMERGENCY SOS: Dial 1990 Suwa Seriya", Toast.LENGTH_LONG).show();
+
+                Toast.makeText(
+                        this,
+                        "Emergency: Dial 1990 Suwa Seriya",
+                        Toast.LENGTH_LONG
+                ).show();
             }
         });
 
+        // Notifications
         btnNotification.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, NotificationsActivity.class);
-            intent.putExtra("user_id", userId);
-            startActivity(intent);
-        });
 
-        // -----------------------------
-        // Bottom Navigation
-        // -----------------------------
-        navHome.setOnClickListener(v -> {
-            // Already on Home
-        });
+            Intent intent = new Intent(
+                    MotherDashboardActivity.this,
+                    NotificationsActivity.class
+            );
 
-        navAppointments.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, AppointmentsActivity.class);
-            intent.putExtra("user_id", userId);
-            startActivity(intent);
-        });
+            intent.putExtra("mother_id", motherId);
 
-        navHealth.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, HealthRecordsActivity.class);
-            intent.putExtra("user_id", userId);
-            startActivity(intent);
-        });
-
-        navProfile.setOnClickListener(v -> {
-            Intent intent = new Intent(MotherDashboardActivity.this, MidwifeProfileActivity.class);
-            intent.putExtra("name", txtMotherName.getText().toString());
             startActivity(intent);
         });
     }
 
-    private void fetchMotherDashboard(int userId) {
-        RetrofitClient.getApiService().getMotherDashboard(userId).enqueue(new retrofit2.Callback<java.util.Map<String, Object>>() {
-            @Override
-            public void onResponse(retrofit2.Call<java.util.Map<String, Object>> call, retrofit2.Response<java.util.Map<String, Object>> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    java.util.Map<String, Object> body = response.body();
-                    if (body.get("name") != null) {
-                        txtMotherName.setText((String) body.get("name"));
-                    }
-                    if (body.get("currentWeek") != null) {
-                        int weeks = ((Number) body.get("currentWeek")).intValue();
-                        txtWeeks.setText(weeks + " Weeks");
-                        pregnancyProgress.setProgress(weeks);
-                    }
-                    if (body.get("trimester") != null) {
-                        txtTrimester.setText(body.get("trimester") + " • Normal Progress");
-                    }
-                    if (body.get("dueDate") != null) {
-                        txtDueDate.setText("Due: " + body.get("dueDate"));
-                    }
-                    if (body.get("latestWeight") != null) {
-                        txtWeight.setText(body.get("latestWeight") + " kg");
-                    }
-                    if (body.get("latestBloodPressure") != null) {
-                        txtBloodPressure.setText((String) body.get("latestBloodPressure"));
-                    }
-                    if (body.get("latestBloodSugar") != null) {
-                        txtBloodSugar.setText(body.get("latestBloodSugar") + " mg/dL");
-                    }
-                    if (body.get("latestWaterIntake") != null) {
-                        currentWaterLiters = ((Number) body.get("latestWaterIntake")).doubleValue();
-                        txtWaterIntake.setText(String.format("%.1fL / 2.5L", currentWaterLiters));
-                    }
-                }
-            }
 
-            @Override
-            public void onFailure(retrofit2.Call<java.util.Map<String, Object>> call, Throwable t) {
-                // Keep default values if network fails
-            }
+    // -----------------------------------------
+    // COMMON ACTIVITY OPENER
+    // -----------------------------------------
+
+    private void openActivity(Class<?> activityClass) {
+
+        Intent intent = new Intent(this, activityClass);
+
+        intent.putExtra("user_id", userId);
+        intent.putExtra("mother_id", motherId);
+        intent.putExtra("pregnancy_id", pregnancyId);
+
+        startActivity(intent);
+    }
+
+
+    // -----------------------------------------
+    // BOTTOM NAVIGATION
+    // -----------------------------------------
+
+    private void setupNavigationListeners() {
+
+        navHome.setOnClickListener(v -> {
+            // Already on Home
         });
+
+        navAppointments.setOnClickListener(v ->
+                openActivity(AppointmentsActivity.class));
+
+        navHealth.setOnClickListener(v ->
+                openActivity(HealthRecordsActivity.class));
+
+        navProfile.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    this,
+                    MotherProfileActivity.class
+            );
+
+            intent.putExtra("user_id", userId);
+            intent.putExtra("mother_id", motherId);
+            intent.putExtra("name", txtMotherName.getText().toString());
+
+            startActivity(intent);
+        });
+    }
+
+
+    // -----------------------------------------
+    // ON RESUME
+    // -----------------------------------------
+
+    @Override
+    protected void onResume() {
+
+        super.onResume();
+
+        if (motherId > 0) {
+            fetchMotherDashboard(motherId);
+        }
+
+        if (txtKickCount != null) {
+
+            int activeUserId = userId > 0
+                    ? userId
+                    : SessionManager.getUserId();
+
+            if (activeUserId > 0) {
+
+                txtKickCount.setText(
+                        KickCounterActivity.getTodayCount(
+                                this,
+                                activeUserId
+                        ) + " Kicks"
+                );
+            }
+        }
     }
 }
